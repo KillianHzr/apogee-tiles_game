@@ -38,7 +38,7 @@ Construire votre empire en plaçant stratégiquement différents types de tuiles
 #### Producteurs (Illimités)
 1. **Terrain** (Vierge) - Coût : 0 - **Illimité**
 2. **Producer Wood** 🌳 - Produit +1 Wood/s - **Illimité**
-   - Premier gratuit, puis coûts progressifs en Wood (10,30,50,70...)
+   - **Starter gratuit** + **Premier acheté gratuit**, puis coûts progressifs en Wood (10,30,50,70...)
 3. **Producer Stone** 🪨 - Produit +1 Stone/s - **Illimité**
    - Coût : 30 Wood + coûts progressifs en Stone (10,30,50,70...)
 4. **Producer Metal** ⚙️ - Produit +1 Metal/s - **Illimité**
@@ -71,46 +71,54 @@ Construire votre empire en plaçant stratégiquement différents types de tuiles
   - Hauteurs variables pour distinguer les types de bâtiments
 - **Reset** : Bouton pour recommencer
 
-### Améliorations Récentes
+### Fonctionnalités Actuelles
 
-🔧 **Système de Requirements Progressifs**
-- Les Villages, Villes et Châteaux ont des requirements qui augmentent progressivement
-- Plus équilibré : commence à 20% du max précédent, monte jusqu'à 100%
+🎮 **Système de Jeu Complet**
+- Grille hexagonale 3D avec placement de tuiles adjacentes
+- 10 types de tuiles différentes avec progression logique
+- Système de ressources dynamique (Wood, Stone, Metal, Gold)
+- Production automatique toutes les secondes
+- Requirements progressifs pour les structures avancées
 
-🎨 **Interface Améliorée**
-- Cartes hover sans déplacer les autres cartes (positionnement absolu)
-- Affichage des requirements en temps réel dans les cartes
-- Producteurs maintenant illimités, seules les structures ont des quotas
+🎨 **Interface Moderne**
+- **Bordure dynamique** : Couleur de l'écran change selon la carte sélectionnée
+- **Cartes stylées** : Design de vraies cartes de jeu avec hover effect
+- **Notifications** : Messages informatifs pour chaque action
+- **Texte lisible** : Toutes les informations (coûts, requirements) toujours visibles
+- Grille 3D avec hauteurs de bâtiments distinctives
+- Restriction de caméra (impossible de voir sous la map)
 
-🏗️ **Visuels 3D Améliorés**
-- Hauteurs de bâtiments plus distinctes (Producers: 1.2, Houses: 2.0, Villages: 3.0, Cities: 4.5, Castles: 6.0, Empire: 8.0)
-- Zone de détection invisible plus large pour une interaction plus fluide
-- Animation de hover plus douce
+🎯 **Animations & Effets**
+- **Animation de victoire** : Les tuiles tombent dans le vide à la fin
+- **Animation de reset** : Même effet pour recommencer
+- **Hover fluide** : Effet de survol réactif sur les tuiles
+- **Reset instantané** : Retour au jeu comme un refresh de page
 
-⚡ **Production Accélérée**
-- Production maintenant toutes les **secondes** au lieu de 10 secondes
-- Affichage en temps réel des ressources par seconde (+X/s)
-- Rythme de jeu plus dynamique
+🔧 **Menu de Triche** (URL avec `#obemortel`)
+- 💰 Ressources infinies (99,999,999 de chaque)
+- 🏰 Skip vers conditions d'Empire
+- 🎉 Déclencher victoire directement
+- 💥 Animation de reset forcée
 
-🐛 **Corrections de Bugs**
-- Fix du bug de hover qui disparaissait entre les tuiles
-- Interaction de clic plus fiable même sans effet de hover visible
+📱 **Responsive Design**
+- Support desktop, tablette et mobile
+- Contrôles optimisés pour touch
+- Interface adaptive selon la taille d'écran
+- Cartes lisibles sur tous les devices
 
-📱 **Interface Responsive Complète**
-- **Mobile** : Cartes adaptatives, noms de ressources abrégés, touch controls optimisés
-- **Tablette** : Interface équilibrée entre mobile et desktop
-- **Desktop** : Expérience complète avec tous les détails
-- Support des touches et gestures tactiles
-- Viewport optimisé pour tous les écrans
-- Cartes avec scroll horizontal sur mobile
-- Contrôles 3D optimisés pour touch (rotate + pinch to zoom)
+🚀 **Optimisations Techniques**
+- Hexagones positionnés correctement (face-to-face)
+- Système de hover robuste sans bugs
+- Position des tuiles optimisée (croissance vers le haut uniquement)
+- Notifications positionnées dynamiquement sous les ressources
 
 ### Stratégie
 
-1. Commencez par construire des Producer Wood pour générer des ressources
-2. Développez vers Stone puis Metal et Gold
-3. Construisez des structures pour débloquer les suivantes
-4. Objectif ultime : Atteindre l'Empire en maximisant tous les types
+1. **Phase Early** : Construisez votre **deuxième Producer Wood gratuit** puis développez vers Stone
+2. **Phase Expansion** : Diversifiez avec Metal et Gold producers
+3. **Phase Structures** : Construisez des Houses puis Villages, Cities, Castles
+4. **Objectif Final** : Maximiser toutes les structures pour débloquer l'Empire gratuit
+5. **Pro Tip** : Utilisez `#obemortel` dans l'URL pour le menu de triche !
 
 ## Technologies
 
