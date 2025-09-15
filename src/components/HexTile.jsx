@@ -1,0 +1,184 @@
+import React, { useRef, useMemo } from 'react';
+import { useFrame } from '@react-three/fiber';
+import * as THREE from 'three';
+import { hexToWorldPosition } from '../utils/hexUtils';
+import { TILE_COLORS, TILE_TYPES } from '../utils/gameConstants';
+
+const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, canPlace, isFalling }) => {
+  const meshRef = useRef();
+  const outlineRef = useRef();
+
+  const position = hexToWorldPosition(hex, 1.0); // Adjusted for touching hexagons
+
+  // Calculate Y position based on tile height
+  const getYPosition = () => {
+    if (!tile) return 0;
+
+    let height = 0.3;
+    switch (tile.type) {
+      case TILE_TYPES.WOOD_PRODUCER:
+      case TILE_TYPES.STONE_PRODUCER:
+      case TILE_TYPES.METAL_PRODUCER:
+      case TILE_TYPES.GOLD_PRODUCER:
+        height = 1.2;
+        break;
+      case TILE_TYPES.HOUSE:
+        height = 2.0;
+        break;
+      case TILE_TYPES.VILLAGE:
+        height = 3.0;
+        break;
+      case TILE_TYPES.CITY:
+        height = 4.5;
+        break;
+      case TILE_TYPES.CASTLE:
+        height = 6.0;
+        break;
+      case TILE_TYPES.EMPIRE:
+        height = 8.0;
+        break;
+      default:
+        height = 0.3;
+    }
+    return height / 2; // Position at half height so bottom sits at ground level
+  };
+
+  const worldPosition = [position.x, getYPosition(), position.z];
+
+  // Create hexagon geometry
+  const hexGeometry = useMemo(() => {
+    const geometry = new THREE.CylinderGeometry(0.866, 0.866, 0.1, 6);
+    return geometry;
+  }, []);
+
+  // Create larger detection zone for better interaction
+  const detectionGeometry = useMemo(() => {
+    const geometry = new THREE.CylinderGeometry(1.2, 1.2, 0.2, 6);
+    return geometry;
+  }, []);
+
+  // Create extruded geometry for placed tiles
+  const extrudedGeometry = useMemo(() => {
+    if (!tile) return null;
+
+    let height = 0.3;
+    switch (tile.type) {
+      case TILE_TYPES.WOOD_PRODUCER:
+      case TILE_TYPES.STONE_PRODUCER:
+      case TILE_TYPES.METAL_PRODUCER:
+      case TILE_TYPES.GOLD_PRODUCER:
+        height = 1.2;
+        break;
+      case TILE_TYPES.HOUSE:
+        height = 2.0;
+        break;
+      case TILE_TYPES.VILLAGE:
+        height = 3.0;
+        break;
+      case TILE_TYPES.CITY:
+        height = 4.5;
+        break;
+      case TILE_TYPES.CASTLE:
+        height = 6.0;
+        break;
+      case TILE_TYPES.EMPIRE:
+        height = 8.0;
+        break;
+      default:
+        height = 0.3;
+    }
+
+    const geometry = new THREE.CylinderGeometry(0.866, 0.866, height, 6);
+    return geometry;
+  }, [tile]);
+
+  // Get color for the tile
+  const getColor = () => {
+    if (tile) {
+      return TILE_COLORS[tile.type];
+    }
+    if (isHovered && canPlace) {
+      return TILE_COLORS[selectedTileType];
+    }
+    return '#E0E0E0'; // Default empty color
+  };
+
+  const color = getColor();
+  const opacity = tile ? 1 : (isHovered && canPlace ? 0.7 : 0.3);
+
+  // Handle hover and falling animations
+  useFrame(() => {
+    if (meshRef.current) {
+      if (isFalling) {
+        // Falling animation - accelerate downward
+        meshRef.current.position.y -= 0.2;
+        meshRef.current.rotation.x += 0.1;
+        meshRef.current.rotation.z += 0.05;
+      } else {
+        const targetY = isHovered && !tile ? 0.1 : 0;
+        meshRef.current.position.y = THREE.MathUtils.lerp(meshRef.current.position.y, targetY, 0.1);
+      }
+    }
+  });
+
+  return (
+    <group position={worldPosition}>
+      {/* Invisible detection zone for better interaction */}
+      <mesh
+        geometry={detectionGeometry}
+        position={[0, tile ? 0 : -getYPosition(), 0]}
+        onClick={onClick}
+        onPointerOver={() => onHover(true)}
+        onPointerOut={() => onHover(false)}
+        visible={false}
+      />
+
+      {/* Main tile */}
+      <mesh
+        ref={meshRef}
+        geometry={tile ? extrudedGeometry : hexGeometry}
+      >
+        <meshStandardMaterial
+          color={color}
+          transparent={!tile}
+          opacity={opacity}
+          roughness={0.3}
+          metalness={0.1}
+        />
+      </mesh>
+
+      {/* Outline for empty tiles */}
+      {!tile && (
+        <mesh
+          position={[0, -getYPosition() + 0.01, 0]}
+          geometry={hexGeometry}
+        >
+          <meshBasicMaterial
+            color={isHovered && canPlace ? TILE_COLORS[selectedTileType] : '#666666'}
+            transparent
+            opacity={0.2}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      )}
+
+      {/* Hover outline */}
+      {isHovered && (
+        <mesh
+          ref={outlineRef}
+          position={[0, tile ? 0.02 : -getYPosition() + 0.02, 0]}
+          geometry={hexGeometry}
+        >
+          <meshBasicMaterial
+            color={canPlace ? '#ffffff' : '#ff4444'}
+            transparent
+            opacity={0.5}
+            side={THREE.DoubleSide}
+          />
+        </mesh>
+      )}
+    </group>
+  );
+};
+
+export default HexTile;

@@ -1,0 +1,96 @@
+/* Responsive styles for mobile devices */
+
+/* Mobile specific styles */
+@media (max-width: 768px) {
+  .resource-name-desktop {
+    display: none !important;
+  }
+
+  .resource-name-mobile {
+    display: inline !important;
+  }
+
+  /* Canvas touch optimizations */
+  canvas {
+    touch-action: manipulation;
+  }
+
+  /* Ensure game area is full screen on mobile */
+  body {
+    overflow: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Prevent zoom on inputs */
+  input, select, textarea {
+    font-size: 16px;
+  }
+}
+
+/* Tablet styles */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .resource-name-desktop {
+    display: inline !important;
+  }
+
+  .resource-name-mobile {
+    display: none !important;
+  }
+}
+
+/* Desktop styles */
+@media (min-width: 1025px) {
+  .resource-name-desktop {
+    display: inline !important;
+  }
+
+  .resource-name-mobile {
+    display: none !important;
+  }
+}
+
+/* Touch device optimizations */
+@media (hover: none) {
+  /* On touch devices, show cards slightly expanded by default */
+  .tile-card-base {
+    height: clamp(50px, 10vw, 70px) !important;
+  }
+
+  /* Adjust touch targets */
+  button, .clickable {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* High DPI displays */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  /* Adjust font weights for better readability on high DPI */
+  body {
+    font-weight: 400;
+  }
+}
+
+/* Landscape mobile optimization */
+@media (max-width: 768px) and (orientation: landscape) {
+  /* Resource display more compact in landscape */
+  .resource-display {
+    padding: clamp(4px, 1vw, 8px) clamp(8px, 2vw, 16px) !important;
+    gap: clamp(4px, 1vw, 12px) !important;
+  }
+
+  /* Cards smaller in landscape mobile */
+  .tile-cards {
+    padding: clamp(2px, 1vw, 10px) !important;
+  }
+}
+
+/* Portrait mobile optimization */
+@media (max-width: 768px) and (orientation: portrait) {
+  /* Allow scrolling cards horizontally */
+  .tile-cards-container {
+    overflow-x: auto;
+    overflow-y: visible;
+    padding-bottom: 10px;
+  }
+}

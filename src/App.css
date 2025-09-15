@@ -1,0 +1,19 @@
+.App {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+  background: var(--selected-tile-color, linear-gradient(135deg, #1e3c72 0%, #2a5298 100%));
+  transition: all 0.3s ease-out;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Arial', sans-serif;
+}
+
+#root {
+  margin: 0;
+  padding: 0;
+}
