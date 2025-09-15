@@ -46,10 +46,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
       style={{
         width: cardWidth,
         height: cardHeight,
-        position: 'relative',
-        zIndex: isHovered ? 1000 : 1,
-        transition: 'all 0.3s ease-out',
-        transform: isHovered ? 'translateY(-5px) scale(1.05)' : 'scale(1)'
+        position: 'relative'
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -71,7 +68,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
           boxShadow: isHovered ? '0 20px 40px rgba(0, 0, 0, 0.4)' : '0 8px 16px rgba(0, 0, 0, 0.2)',
           cursor: unlocked && !atMaxCapacity ? 'pointer' : 'not-allowed',
           border: isSelected ? '3px solid #FFD166' : '2px solid rgba(0, 0, 0, 0.1)',
-          opacity: unlocked ? 1 : 0.6,
+          filter: unlocked ? 'none' : 'grayscale(70%) brightness(0.7)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -124,22 +121,22 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
 
           {/* Always visible content */}
           <div style={{
-            fontSize: '9px',
+            fontSize: '11px',
             color: '#444',
-            lineHeight: '1.2'
+            lineHeight: '1.3'
           }}>
             {/* Description */}
-            <div style={{ marginBottom: '6px', fontSize: '8px' }}>
+            <div style={{ marginBottom: '8px', fontSize: '10px' }}>
               {TILE_DESCRIPTIONS[tileType]}
             </div>
 
             {/* Structure Requirements */}
             {structureReq && (
-              <div style={{ marginBottom: '6px' }}>
-                <div style={{ fontWeight: 'bold', marginBottom: '2px', fontSize: '8px' }}>Requires:</div>
+              <div style={{ marginBottom: '8px' }}>
+                <div style={{ fontWeight: 'bold', marginBottom: '3px', fontSize: '10px' }}>Requires:</div>
                 <div style={{
                   color: tileCounts[structureReq.type] >= structureReq.count ? '#22c55e' : '#ef4444',
-                  fontSize: '8px'
+                  fontSize: '10px'
                 }}>
                   {structureReq.count} {TILE_NAMES[structureReq.type]}
                 </div>
@@ -150,15 +147,15 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
             <div>
               {Object.keys(cost).length > 0 ? (
                 <div>
-                  <div style={{ fontWeight: 'bold', marginBottom: '2px', fontSize: '8px' }}>Cost:</div>
+                  <div style={{ fontWeight: 'bold', marginBottom: '3px', fontSize: '10px' }}>Cost:</div>
                   {Object.entries(cost).map(([resourceType, amount]) => (
                     <div key={resourceType} style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '2px',
-                      marginBottom: '1px',
+                      gap: '3px',
+                      marginBottom: '2px',
                       color: resources[resourceType] >= amount ? '#22c55e' : '#ef4444',
-                      fontSize: '8px'
+                      fontSize: '10px'
                     }}>
                       <span>{resourceIcons[resourceType]}</span>
                       <span>{amount}</span>
@@ -166,17 +163,17 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
                   ))}
                 </div>
               ) : (
-                <div style={{ fontWeight: 'bold', color: '#22c55e', fontSize: '8px' }}>
+                <div style={{ fontWeight: 'bold', color: '#22c55e', fontSize: '10px' }}>
                   Free!
                 </div>
               )}
 
               {atMaxCapacity && (
                 <div style={{
-                  marginTop: '2px',
+                  marginTop: '3px',
                   color: '#ef4444',
                   fontWeight: 'bold',
-                  fontSize: '7px'
+                  fontSize: '9px'
                 }}>
                   MAX REACHED
                 </div>
@@ -184,10 +181,10 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
 
               {!unlocked && (
                 <div style={{
-                  marginTop: '2px',
+                  marginTop: '3px',
                   color: '#ef4444',
                   fontWeight: 'bold',
-                  fontSize: '7px'
+                  fontSize: '9px'
                 }}>
                   LOCKED
                 </div>

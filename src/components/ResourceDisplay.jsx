@@ -1,7 +1,7 @@
 import React from 'react';
 import { RESOURCE_TYPES } from '../utils/gameConstants';
 
-const ResourceDisplay = ({ resources, resourcesPerSecond, onReset }) => {
+const ResourceDisplay = React.forwardRef(({ resources, resourcesPerSecond, onReset }, ref) => {
   const resourceIcons = {
     [RESOURCE_TYPES.WOOD]: '🌳',
     [RESOURCE_TYPES.STONE]: '🪨',
@@ -17,7 +17,7 @@ const ResourceDisplay = ({ resources, resourcesPerSecond, onReset }) => {
   };
 
   return (
-    <div style={{
+    <div ref={ref} style={{
       position: 'absolute',
       top: '10px',
       left: '50%',
@@ -90,6 +90,6 @@ const ResourceDisplay = ({ resources, resourcesPerSecond, onReset }) => {
       </button>
     </div>
   );
-};
+});
 
 export default ResourceDisplay;

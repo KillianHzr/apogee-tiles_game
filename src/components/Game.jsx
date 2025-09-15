@@ -47,6 +47,9 @@ const Game = () => {
   const [gameState, setGameState] = useState('playing'); // 'playing', 'victory', 'ending'
   const [fallingTiles, setFallingTiles] = useState([]);
   const [notification, setNotification] = useState(null);
+  const resourceDisplayRef = useRef(null);
+  const [isResetting, setIsResetting] = useState(false);
+  const [cheatMode, setCheatMode] = useState(false);
 
   const productionTimerRef = useRef();
 
@@ -126,6 +129,12 @@ const Game = () => {
     }
   }, [tileCounts, gameState]);
 
+  // Check for cheat mode
+  useEffect(() => {
+    const hasCheatHash = window.location.hash === '#obemortel';
+    setCheatMode(hasCheatHash);
+  }, []);
+
   const startFallingAnimation = () => {
     const tileEntries = Array.from(tiles.entries());
     const shuffledTiles = [...tileEntries].sort(() => Math.random() - 0.5);
@@ -144,7 +153,26 @@ const Game = () => {
     }, delay + 2000);
   };
 
-  const handleReset = () => {
+  const startResetAnimation = () => {
+    setIsResetting(true);
+    const tileEntries = Array.from(tiles.entries());
+    const shuffledTiles = [...tileEntries].sort(() => Math.random() - 0.5);
+
+    let delay = 0;
+    shuffledTiles.forEach(([key, tile], index) => {
+      setTimeout(() => {
+        setFallingTiles(prev => [...prev, key]);
+      }, delay);
+      delay += 100;
+    });
+
+    // Reset after all tiles have fallen
+    setTimeout(() => {
+      resetGameState();
+    }, delay + 1000);
+  };
+
+  const resetGameState = () => {
     setResources({
       [RESOURCE_TYPES.WOOD]: 0,
       [RESOURCE_TYPES.STONE]: 0,
@@ -171,10 +199,59 @@ const Game = () => {
     setGameState('playing');
     setFallingTiles([]);
     setNotification(null);
+    setIsResetting(false);
+  };
+
+  const handleReset = () => {
+    if (tiles.size > 1) {
+      startResetAnimation();
+    } else {
+      // Direct reset if only starter tile
+      resetGameState();
+    }
+  };
+
+  // Cheat functions
+  const addMegaResources = () => {
+    setResources({
+      [RESOURCE_TYPES.WOOD]: 99999999,
+      [RESOURCE_TYPES.STONE]: 99999999,
+      [RESOURCE_TYPES.METAL]: 99999999,
+      [RESOURCE_TYPES.GOLD]: 99999999
+    });
+    showNotification('🎁 Ressources infinies activées!', 'success');
+  };
+
+  const triggerVictory = () => {
+    setGameState('victory');
+    setTimeout(() => {
+      setGameState('ending');
+      startFallingAnimation();
+    }, 2000);
+  };
+
+  const skipToEmpire = () => {
+    const newTileCounts = {
+      [TILE_TYPES.EMPTY]: 0,
+      [TILE_TYPES.WOOD_PRODUCER]: 50,
+      [TILE_TYPES.STONE_PRODUCER]: 30,
+      [TILE_TYPES.METAL_PRODUCER]: 20,
+      [TILE_TYPES.GOLD_PRODUCER]: 10,
+      [TILE_TYPES.HOUSE]: MAX_TILES_PER_TYPE[TILE_TYPES.HOUSE],
+      [TILE_TYPES.VILLAGE]: MAX_TILES_PER_TYPE[TILE_TYPES.VILLAGE],
+      [TILE_TYPES.CITY]: MAX_TILES_PER_TYPE[TILE_TYPES.CITY],
+      [TILE_TYPES.CASTLE]: MAX_TILES_PER_TYPE[TILE_TYPES.CASTLE],
+      [TILE_TYPES.EMPIRE]: 0
+    };
+    setTileCounts(newTileCounts);
+    showNotification('🏰 Prêt pour l\'Empire!', 'success');
   };
 
   const showNotification = (message, type = 'error') => {
-    setNotification({ message, type });
+    setNotification(null); // Clear first to force re-render
+    setTimeout(() => {
+      setNotification({ message, type });
+    }, 10);
     setTimeout(() => setNotification(null), 3000);
   };
 
@@ -195,23 +272,27 @@ const Game = () => {
       {notification && (
         <div style={{
           position: 'fixed',
-          top: '80px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          background: notification.type === 'error' ? '#ef4444' : '#22c55e',
-          color: 'white',
-          padding: '12px 24px',
-          borderRadius: '8px',
-          fontSize: '16px',
-          fontWeight: 'bold',
+          top: `${(resourceDisplayRef.current?.offsetHeight || 50) + 30}px`,
+          left: '0',
+          right: '0',
+          display: 'flex',
+          justifyContent: 'center',
           zIndex: 500,
-          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
-          animation: 'fadeIn 0.3s ease-out',
-          minWidth: '200px',
-          textAlign: 'center',
-          whiteSpace: 'nowrap'
+          pointerEvents: 'none'
         }}>
-          {notification.message}
+          <div style={{
+            background: notification.type === 'error' ? '#ef4444' : '#22c55e',
+            color: 'white',
+            padding: '12px 24px',
+            borderRadius: '8px',
+            fontSize: '16px',
+            fontWeight: 'bold',
+            boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+            animation: 'fadeIn 0.3s ease-out',
+            whiteSpace: 'nowrap'
+          }}>
+            {notification.message}
+          </div>
         </div>
       )}
 
@@ -262,23 +343,103 @@ const Game = () => {
           gameState={gameState}
           fallingTiles={fallingTiles}
           showNotification={showNotification}
+          isResetting={isResetting}
         />
         </Canvas>
       </div>
 
       <ResourceDisplay
+        ref={resourceDisplayRef}
         resources={resources}
         resourcesPerSecond={resourcesPerSecond}
         onReset={handleReset}
       />
 
-      {gameState !== 'ending' && gameState !== 'ended' && (
+      {gameState !== 'ending' && gameState !== 'ended' && !isResetting && (
         <TileCards
           selectedTileType={selectedTileType}
           setSelectedTileType={setSelectedTileType}
           tileCounts={tileCounts}
           resources={resources}
         />
+      )}
+
+      {/* Cheat Menu */}
+      {cheatMode && (
+        <div style={{
+          position: 'absolute',
+          top: '10px',
+          right: '10px',
+          background: 'rgba(0, 0, 0, 0.9)',
+          color: 'white',
+          padding: '15px',
+          borderRadius: '10px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '10px',
+          zIndex: 1000,
+          border: '2px solid #FFD166'
+        }}>
+          <div style={{ fontSize: '14px', fontWeight: 'bold', textAlign: 'center' }}>
+            🎮 CHEAT MENU
+          </div>
+          <button
+            onClick={addMegaResources}
+            style={{
+              background: '#22c55e',
+              color: 'white',
+              border: 'none',
+              padding: '8px 12px',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+          >
+            💰 Mega Resources
+          </button>
+          <button
+            onClick={skipToEmpire}
+            style={{
+              background: '#3b82f6',
+              color: 'white',
+              border: 'none',
+              padding: '8px 12px',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+          >
+            🏰 Skip to Empire Ready
+          </button>
+          <button
+            onClick={triggerVictory}
+            style={{
+              background: '#f59e0b',
+              color: 'white',
+              border: 'none',
+              padding: '8px 12px',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+          >
+            🎉 Trigger Victory
+          </button>
+          <button
+            onClick={startResetAnimation}
+            style={{
+              background: '#ef4444',
+              color: 'white',
+              border: 'none',
+              padding: '8px 12px',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+          >
+            💥 Animated Reset
+          </button>
+        </div>
       )}
 
       {/* Victory Message */}
@@ -337,7 +498,7 @@ const Game = () => {
             Your empire has risen and fallen into legend
           </div>
           <button
-            onClick={handleReset}
+            onClick={resetGameState}
             style={{
               fontSize: '20px',
               padding: '15px 30px',

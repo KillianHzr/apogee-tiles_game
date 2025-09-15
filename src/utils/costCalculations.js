@@ -8,11 +8,11 @@ export function calculateTileCost(tileType, currentCount) {
       return {};
 
     case TILE_TYPES.WOOD_PRODUCER:
-      if (index === 1) {
-        return {}; // Starter tile is free
+      if (index === 1 || index === 2) {
+        return {}; // Starter tile and first purchased tile are free
       }
       return {
-        [RESOURCE_TYPES.WOOD]: (2 * (index - 2) + 1) * 10 // 10,30,50,70... for index=2,3,4...
+        [RESOURCE_TYPES.WOOD]: (2 * (index - 3) + 1) * 10 // 10,30,50,70... for index=3,4,5...
       };
 
     case TILE_TYPES.STONE_PRODUCER:

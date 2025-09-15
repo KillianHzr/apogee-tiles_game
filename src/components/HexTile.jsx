@@ -106,6 +106,15 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
   const color = getColor();
   const opacity = tile ? 1 : (isHovered && canPlace ? 0.7 : 0.3);
 
+  // Reset rotation when not falling
+  React.useEffect(() => {
+    if (meshRef.current && !isFalling) {
+      meshRef.current.rotation.x = 0;
+      meshRef.current.rotation.z = 0;
+      meshRef.current.position.y = 0;
+    }
+  }, [isFalling]);
+
   // Handle hover and falling animations
   useFrame(() => {
     if (meshRef.current) {
@@ -115,8 +124,9 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
         meshRef.current.rotation.x += 0.1;
         meshRef.current.rotation.z += 0.05;
       } else {
+        // Only animate hover for non-falling tiles
         const targetY = isHovered && !tile ? 0.1 : 0;
-        meshRef.current.position.y = THREE.MathUtils.lerp(meshRef.current.position.y, targetY, 0.1);
+        meshRef.current.position.y = targetY;
       }
     }
   });

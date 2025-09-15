@@ -19,7 +19,8 @@ const HexGrid = ({
   setHoveredHex,
   gameState,
   fallingTiles,
-  showNotification
+  showNotification,
+  isResetting
 }) => {
   const { camera, raycaster, mouse } = useThree();
   const meshRef = useRef();
@@ -56,8 +57,8 @@ const HexGrid = ({
   };
 
   const handleHexClick = (hex) => {
-    // Disable interactions during ending animation
-    if (gameState === 'ending' || gameState === 'ended') {
+    // Disable interactions during ending animation or reset
+    if (gameState === 'ending' || gameState === 'ended' || isResetting) {
       return;
     }
 
@@ -155,7 +156,7 @@ const HexGrid = ({
             onHover={(isHovering) => handleHexHover(hex, isHovering)}
             selectedTileType={selectedTileType}
             canPlace={!tile && (tiles.size === 0 || getHexNeighbors(hex).some(neighbor => tiles.has(hexKey(neighbor))))}
-            isFalling={fallingTiles.includes(key)}
+            isFalling={fallingTiles.includes(key) || isResetting}
           />
         );
       })}
