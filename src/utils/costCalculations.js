@@ -1,7 +1,7 @@
 import { TILE_TYPES, RESOURCE_TYPES } from './gameConstants.js';
 
 export function calculateTileCost(tileType, currentCount) {
-  const index = currentCount + 1;
+  const index = (currentCount || 0) + 1;
 
   switch (tileType) {
     case TILE_TYPES.EMPTY:
@@ -44,6 +44,30 @@ export function calculateTileCost(tileType, currentCount) {
         goldCosts[RESOURCE_TYPES.GOLD] = (index - 1) * 10; // 10,20,30,40... for index=2,3,4...
       }
       return goldCosts;
+
+    case TILE_TYPES.PARC:
+      // Cost increases with gold: 5, 10, 20, 35, 60...
+      const baseCost = 5;
+      const multiplier = Math.pow(1.7, index - 1);
+      return {
+        [RESOURCE_TYPES.GOLD]: Math.floor(baseCost * multiplier)
+      };
+
+    case TILE_TYPES.QUARRY:
+      // Cost increases with gold: 8, 14, 24, 40, 68...
+      const baseCostStone = 8;
+      const multiplierStone = Math.pow(1.7, index - 1);
+      return {
+        [RESOURCE_TYPES.GOLD]: Math.floor(baseCostStone * multiplierStone)
+      };
+
+    case TILE_TYPES.FOUNDRY:
+      // Cost increases with gold: 12, 20, 34, 58, 98...
+      const baseCostMetal = 12;
+      const multiplierMetal = Math.pow(1.7, index - 1);
+      return {
+        [RESOURCE_TYPES.GOLD]: Math.floor(baseCostMetal * multiplierMetal)
+      };
 
     case TILE_TYPES.HOUSE:
       return {

@@ -14,31 +14,40 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
   const getYPosition = () => {
     if (!tile) return 0;
 
-    let height = 0.3;
+    let height = 0.6;
     switch (tile.type) {
       case TILE_TYPES.WOOD_PRODUCER:
       case TILE_TYPES.STONE_PRODUCER:
       case TILE_TYPES.METAL_PRODUCER:
       case TILE_TYPES.GOLD_PRODUCER:
-        height = 1.2;
+        height = 0.9;
+        break;
+      case TILE_TYPES.PARC:
+        height = 0.8;
+        break;
+      case TILE_TYPES.QUARRY:
+        height = 0.8;
+        break;
+      case TILE_TYPES.FOUNDRY:
+        height = 0.8;
         break;
       case TILE_TYPES.HOUSE:
-        height = 2.0;
+        height = 1.17;
         break;
       case TILE_TYPES.VILLAGE:
-        height = 3.0;
+        height = 1.5;
         break;
       case TILE_TYPES.CITY:
-        height = 4.5;
+        height = 2.0;
         break;
       case TILE_TYPES.CASTLE:
-        height = 6.0;
+        height = 2.5;
         break;
       case TILE_TYPES.EMPIRE:
-        height = 8.0;
+        height = 3.17;
         break;
       default:
-        height = 0.3;
+        height = 0.6;
     }
     return height / 2; // Position at half height so bottom sits at ground level
   };
@@ -61,31 +70,40 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
   const extrudedGeometry = useMemo(() => {
     if (!tile) return null;
 
-    let height = 0.3;
+    let height = 0.6;
     switch (tile.type) {
       case TILE_TYPES.WOOD_PRODUCER:
       case TILE_TYPES.STONE_PRODUCER:
       case TILE_TYPES.METAL_PRODUCER:
       case TILE_TYPES.GOLD_PRODUCER:
-        height = 1.2;
+        height = 0.9;
+        break;
+      case TILE_TYPES.PARC:
+        height = 0.8;
+        break;
+      case TILE_TYPES.QUARRY:
+        height = 0.8;
+        break;
+      case TILE_TYPES.FOUNDRY:
+        height = 0.8;
         break;
       case TILE_TYPES.HOUSE:
-        height = 2.0;
+        height = 1.17;
         break;
       case TILE_TYPES.VILLAGE:
-        height = 3.0;
+        height = 1.5;
         break;
       case TILE_TYPES.CITY:
-        height = 4.5;
+        height = 2.0;
         break;
       case TILE_TYPES.CASTLE:
-        height = 6.0;
+        height = 2.5;
         break;
       case TILE_TYPES.EMPIRE:
-        height = 8.0;
+        height = 3.17;
         break;
       default:
-        height = 0.3;
+        height = 0.6;
     }
 
     const geometry = new THREE.CylinderGeometry(0.866, 0.866, height, 6);

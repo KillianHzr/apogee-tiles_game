@@ -1,12 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { TILE_TYPES, TILE_COLORS, TILE_NAMES, TILE_DESCRIPTIONS, MAX_TILES_PER_TYPE, RESOURCE_TYPES } from '../utils/gameConstants';
 import { calculateTileCost } from '../utils/costCalculations';
 import { isUnlocked, calculateStructureRequirement } from '../utils/unlockConditions';
 
-const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
+const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, uniformHeight, onHeightMeasured }) => {
   const [isHovered, setIsHovered] = useState(false);
+  const cardRef = useRef(null);
 
-  const currentCount = tileCounts[tileType];
+  const currentCount = tileCounts[tileType] || 0;
   const maxCount = MAX_TILES_PER_TYPE[tileType];
   const cost = calculateTileCost(tileType, currentCount);
   const unlocked = isUnlocked(tileType, resources, tileCounts);
@@ -23,7 +24,14 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
   const structureReq = calculateStructureRequirement(tileType, currentCount);
 
   const cardWidth = 'clamp(120px, 12vw, 140px)';
-  const cardHeight = 'clamp(160px, 20vh, 200px)';
+
+  // Measure card height when it mounts or content changes
+  useEffect(() => {
+    if (cardRef.current && onHeightMeasured) {
+      const height = cardRef.current.scrollHeight;
+      onHeightMeasured(height);
+    }
+  }, [currentCount, cost, structureReq, unlocked, atMaxCapacity, onHeightMeasured]);
 
   const getTileIcon = () => {
     switch(tileType) {
@@ -31,6 +39,9 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
       case TILE_TYPES.STONE_PRODUCER: return '🪨';
       case TILE_TYPES.METAL_PRODUCER: return '⚙️';
       case TILE_TYPES.GOLD_PRODUCER: return '🪙';
+      case TILE_TYPES.PARC: return '🌲';
+      case TILE_TYPES.QUARRY: return '🏗️';
+      case TILE_TYPES.FOUNDRY: return '🏭';
       case TILE_TYPES.HOUSE: return '🏠';
       case TILE_TYPES.VILLAGE: return '🏘️';
       case TILE_TYPES.CITY: return '🏙️';
@@ -45,8 +56,9 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
     <div
       style={{
         width: cardWidth,
-        height: cardHeight,
-        position: 'relative'
+        height: uniformHeight || 'auto',
+        position: 'relative',
+        minHeight: uniformHeight ? uniformHeight : 'auto'
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -60,9 +72,10 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
     >
       {/* Card */}
       <div
+        ref={cardRef}
         style={{
           width: '100%',
-          height: '100%',
+          height: uniformHeight || 'auto',
           background: 'white',
           borderRadius: '16px',
           boxShadow: isHovered ? '0 20px 40px rgba(0, 0, 0, 0.4)' : '0 8px 16px rgba(0, 0, 0, 0.2)',
@@ -71,7 +84,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
           filter: unlocked ? 'none' : 'grayscale(70%) brightness(0.7)',
           display: 'flex',
           flexDirection: 'column',
-          overflow: 'hidden',
+          overflow: uniformHeight ? 'hidden' : 'visible',
           transition: 'all 0.3s ease-out'
         }}
       >
@@ -116,7 +129,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
             textAlign: 'center',
             marginBottom: '8px'
           }}>
-            {maxCount === Infinity ? `Count: ${currentCount}` : `${currentCount}/${maxCount}`}
+            {maxCount === Infinity ? `Count: ${currentCount || 0}` : `${currentCount || 0}/${maxCount}`}
           </div>
 
           {/* Always visible content */}
@@ -158,7 +171,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
                       fontSize: '10px'
                     }}>
                       <span>{resourceIcons[resourceType]}</span>
-                      <span>{amount}</span>
+                      <span>{amount || 0}</span>
                     </div>
                   ))}
                 </div>
@@ -199,18 +212,43 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources }) => {
 };
 
 const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resources }) => {
+  const [cardHeights, setCardHeights] = useState({});
+  const [uniformHeight, setUniformHeight] = useState(null);
+
   const tileTypes = [
     TILE_TYPES.EMPTY,
     TILE_TYPES.WOOD_PRODUCER,
     TILE_TYPES.STONE_PRODUCER,
     TILE_TYPES.METAL_PRODUCER,
     TILE_TYPES.GOLD_PRODUCER,
+    TILE_TYPES.PARC,
+    TILE_TYPES.QUARRY,
+    TILE_TYPES.FOUNDRY,
     TILE_TYPES.HOUSE,
     TILE_TYPES.VILLAGE,
     TILE_TYPES.CITY,
     TILE_TYPES.CASTLE,
     TILE_TYPES.EMPIRE
   ];
+
+  // Handle height measurement from cards
+  const handleHeightMeasured = useCallback((tileType, height) => {
+    setCardHeights(prev => {
+      const newHeights = { ...prev, [tileType]: height };
+      return newHeights;
+    });
+  }, []);
+
+  // Update uniform height when card heights change
+  useEffect(() => {
+    const heights = Object.values(cardHeights);
+    if (heights.length === tileTypes.length && heights.every(h => h > 0)) {
+      const maxHeight = Math.max(...heights);
+      if (maxHeight !== uniformHeight) {
+        setUniformHeight(maxHeight);
+      }
+    }
+  }, [cardHeights, tileTypes.length, uniformHeight]);
 
   return (
     <div style={{
@@ -235,6 +273,8 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
           onClick={setSelectedTileType}
           tileCounts={tileCounts}
           resources={resources}
+          uniformHeight={uniformHeight}
+          onHeightMeasured={(height) => handleHeightMeasured(tileType, height)}
         />
       ))}
     </div>

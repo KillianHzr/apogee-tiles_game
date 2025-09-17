@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Canvas } from '@react-three/fiber';
+import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
+import { useRef as useThreeRef } from 'react';
 import HexGrid from './HexGrid';
 import ResourceDisplay from './ResourceDisplay';
 import TileCards from './TileCards';
@@ -10,15 +11,108 @@ import { TILE_TYPES, RESOURCE_TYPES, PRODUCTION_INTERVAL, MAX_TILES_PER_TYPE, TI
 let selectedTileTypeRef = null;
 import { hexKey } from '../utils/hexUtils';
 
+// localStorage keys
+const SAVE_KEY = 'tiles-game-save';
+
+// Game save/load functions
+const saveGameState = (resources, tiles, tileCounts, selectedTileType, gameStats) => {
+  const gameState = {
+    resources,
+    tiles: Array.from(tiles.entries()), // Convert Map to array for serialization
+    tileCounts,
+    selectedTileType,
+    gameStats,
+    timestamp: Date.now()
+  };
+  localStorage.setItem(SAVE_KEY, JSON.stringify(gameState));
+};
+
+const loadGameState = () => {
+  try {
+    const saved = localStorage.getItem(SAVE_KEY);
+    if (!saved) return null;
+
+    const gameState = JSON.parse(saved);
+    // Convert tiles array back to Map
+    gameState.tiles = new Map(gameState.tiles);
+    return gameState;
+  } catch (error) {
+    console.error('Failed to load game state:', error);
+    return null;
+  }
+};
+
+const clearGameState = () => {
+  localStorage.removeItem(SAVE_KEY);
+};
+
+// Custom camera controller that prevents going below ground level
+const CameraController = () => {
+  const controlsRef = useThreeRef();
+
+  useFrame(() => {
+    if (controlsRef.current) {
+      // Ensure camera Y position is never below 0 (ground level)
+      if (controlsRef.current.object.position.y < 0.5) {
+        controlsRef.current.object.position.y = 0.5;
+      }
+
+      // Ensure target Y position is never below 0
+      if (controlsRef.current.target.y < 0) {
+        controlsRef.current.target.y = 0;
+      }
+
+      controlsRef.current.update();
+    }
+  });
+
+  return (
+    <OrbitControls
+      ref={controlsRef}
+      enablePan={true}
+      enableZoom={true}
+      enableRotate={true}
+      minDistance={5}
+      maxDistance={50}
+      maxPolarAngle={Math.PI / 2.2}
+      minPolarAngle={0.3}
+      maxTargetRadius={15}
+      target={[0, 0, 0]}
+      touches={{
+        ONE: 0, // Touch rotate
+        TWO: 2  // Touch zoom/pan
+      }}
+      mouseButtons={{
+        LEFT: 0,   // Mouse rotate
+        MIDDLE: 1, // Mouse zoom
+        RIGHT: 2   // Mouse pan
+      }}
+      enableDamping={true}
+      dampingFactor={0.05}
+    />
+  );
+};
+
 const Game = () => {
-  const [resources, setResources] = useState({
-    [RESOURCE_TYPES.WOOD]: 0,
-    [RESOURCE_TYPES.STONE]: 0,
-    [RESOURCE_TYPES.METAL]: 0,
-    [RESOURCE_TYPES.GOLD]: 0
+  // Load saved game state or use defaults
+  const savedState = loadGameState();
+
+  const [resources, setResources] = useState(() => {
+    if (savedState) {
+      return savedState.resources;
+    }
+    return {
+      [RESOURCE_TYPES.WOOD]: 0,
+      [RESOURCE_TYPES.STONE]: 0,
+      [RESOURCE_TYPES.METAL]: 0,
+      [RESOURCE_TYPES.GOLD]: 0
+    };
   });
 
   const [tiles, setTiles] = useState(() => {
+    if (savedState) {
+      return savedState.tiles;
+    }
     // Start with one Wood Producer at center
     const initialTiles = new Map();
     initialTiles.set(hexKey({ q: 0, r: 0 }), {
@@ -29,15 +123,31 @@ const Game = () => {
   });
 
   const [tileCounts, setTileCounts] = useState(() => {
+    // Ensure all tile types are present even when loading saved state
     const counts = {};
     Object.values(TILE_TYPES).forEach(type => {
       counts[type] = 0;
     });
     counts[TILE_TYPES.WOOD_PRODUCER] = 1; // Starting tile
+
+    if (savedState && savedState.tileCounts) {
+      // Merge saved counts with default counts to ensure all types are present
+      Object.keys(savedState.tileCounts).forEach(type => {
+        if (counts.hasOwnProperty(type)) {
+          counts[type] = savedState.tileCounts[type];
+        }
+      });
+    }
+
     return counts;
   });
 
-  const [selectedTileType, setSelectedTileType] = useState(TILE_TYPES.WOOD_PRODUCER);
+  const [selectedTileType, setSelectedTileType] = useState(() => {
+    if (savedState) {
+      return savedState.selectedTileType;
+    }
+    return TILE_TYPES.WOOD_PRODUCER;
+  });
 
   // Update CSS variable when selectedTileType changes
   React.useEffect(() => {
@@ -51,32 +161,79 @@ const Game = () => {
   const [isResetting, setIsResetting] = useState(false);
   const [cheatMode, setCheatMode] = useState(false);
 
+  // Game statistics
+  const [gameStats, setGameStats] = useState(() => {
+    if (savedState && savedState.gameStats) {
+      return savedState.gameStats;
+    }
+    return {
+      totalResourcesGenerated: {
+        [RESOURCE_TYPES.WOOD]: 0,
+        [RESOURCE_TYPES.STONE]: 0,
+        [RESOURCE_TYPES.METAL]: 0,
+        [RESOURCE_TYPES.GOLD]: 0
+      },
+      totalTilesPlaced: 0,
+      gameStartTime: Date.now(),
+      gameDuration: 0
+    };
+  });
+
   const productionTimerRef = useRef();
 
-  // Calculate resources per second
-  const resourcesPerSecond = {
+  // Calculate base resources per second (without bonuses)
+  const baseResourcesPerSecond = {
     [RESOURCE_TYPES.WOOD]: 0,
     [RESOURCE_TYPES.STONE]: 0,
     [RESOURCE_TYPES.METAL]: 0,
     [RESOURCE_TYPES.GOLD]: 0
   };
 
+  let parcCount = 0;
+  let quarryCount = 0;
+  let foundryCount = 0;
+
   tiles.forEach(tile => {
     switch (tile.type) {
       case TILE_TYPES.WOOD_PRODUCER:
-        resourcesPerSecond[RESOURCE_TYPES.WOOD] += 1;
+        baseResourcesPerSecond[RESOURCE_TYPES.WOOD] += 1;
         break;
       case TILE_TYPES.STONE_PRODUCER:
-        resourcesPerSecond[RESOURCE_TYPES.STONE] += 1;
+        baseResourcesPerSecond[RESOURCE_TYPES.STONE] += 1;
         break;
       case TILE_TYPES.METAL_PRODUCER:
-        resourcesPerSecond[RESOURCE_TYPES.METAL] += 1;
+        baseResourcesPerSecond[RESOURCE_TYPES.METAL] += 1;
         break;
       case TILE_TYPES.GOLD_PRODUCER:
-        resourcesPerSecond[RESOURCE_TYPES.GOLD] += 1;
+        baseResourcesPerSecond[RESOURCE_TYPES.GOLD] += 1;
+        break;
+      case TILE_TYPES.PARC:
+        parcCount += 1;
+        break;
+      case TILE_TYPES.QUARRY:
+        quarryCount += 1;
+        break;
+      case TILE_TYPES.FOUNDRY:
+        foundryCount += 1;
         break;
     }
   });
+
+  // Calculate resources per second with parc bonuses
+  const woodBonusPercent = parcCount * 5; // 5% per wood parc
+  const stoneBonusPercent = quarryCount * 5; // 5% per quarry
+  const metalBonusPercent = foundryCount * 5; // 5% per foundry
+
+  const woodBonus = Math.floor(baseResourcesPerSecond[RESOURCE_TYPES.WOOD] * woodBonusPercent / 100);
+  const stoneBonus = Math.floor(baseResourcesPerSecond[RESOURCE_TYPES.STONE] * stoneBonusPercent / 100);
+  const metalBonus = Math.floor(baseResourcesPerSecond[RESOURCE_TYPES.METAL] * metalBonusPercent / 100);
+
+  const resourcesPerSecond = {
+    ...baseResourcesPerSecond,
+    [RESOURCE_TYPES.WOOD]: baseResourcesPerSecond[RESOURCE_TYPES.WOOD] + woodBonus,
+    [RESOURCE_TYPES.STONE]: baseResourcesPerSecond[RESOURCE_TYPES.STONE] + stoneBonus,
+    [RESOURCE_TYPES.METAL]: baseResourcesPerSecond[RESOURCE_TYPES.METAL] + metalBonus
+  };
 
   // Production tick every second
   useEffect(() => {
@@ -85,23 +242,27 @@ const Game = () => {
         setResources(prevResources => {
           const newResources = { ...prevResources };
 
-          // Count production from each tile type
-          tiles.forEach(tile => {
-            switch (tile.type) {
-              case TILE_TYPES.WOOD_PRODUCER:
-                newResources[RESOURCE_TYPES.WOOD] += 1;
-                break;
-              case TILE_TYPES.STONE_PRODUCER:
-                newResources[RESOURCE_TYPES.STONE] += 1;
-                break;
-              case TILE_TYPES.METAL_PRODUCER:
-                newResources[RESOURCE_TYPES.METAL] += 1;
-                break;
-              case TILE_TYPES.GOLD_PRODUCER:
-                newResources[RESOURCE_TYPES.GOLD] += 1;
-                break;
+          // Add production based on calculated rates (including bonuses)
+          const woodGenerated = resourcesPerSecond[RESOURCE_TYPES.WOOD];
+          const stoneGenerated = resourcesPerSecond[RESOURCE_TYPES.STONE];
+          const metalGenerated = resourcesPerSecond[RESOURCE_TYPES.METAL];
+          const goldGenerated = resourcesPerSecond[RESOURCE_TYPES.GOLD];
+
+          newResources[RESOURCE_TYPES.WOOD] += woodGenerated;
+          newResources[RESOURCE_TYPES.STONE] += stoneGenerated;
+          newResources[RESOURCE_TYPES.METAL] += metalGenerated;
+          newResources[RESOURCE_TYPES.GOLD] += goldGenerated;
+
+          // Update statistics
+          setGameStats(prevStats => ({
+            ...prevStats,
+            totalResourcesGenerated: {
+              [RESOURCE_TYPES.WOOD]: prevStats.totalResourcesGenerated[RESOURCE_TYPES.WOOD] + woodGenerated,
+              [RESOURCE_TYPES.STONE]: prevStats.totalResourcesGenerated[RESOURCE_TYPES.STONE] + stoneGenerated,
+              [RESOURCE_TYPES.METAL]: prevStats.totalResourcesGenerated[RESOURCE_TYPES.METAL] + metalGenerated,
+              [RESOURCE_TYPES.GOLD]: prevStats.totalResourcesGenerated[RESOURCE_TYPES.GOLD] + goldGenerated
             }
-          });
+          }));
 
           return newResources;
         });
@@ -121,6 +282,16 @@ const Game = () => {
   useEffect(() => {
     if (tileCounts[TILE_TYPES.EMPIRE] > 0 && gameState === 'playing') {
       setGameState('victory');
+
+      // Update final stats
+      setGameStats(prevStats => ({
+        ...prevStats,
+        gameDuration: Date.now() - prevStats.gameStartTime,
+        totalTilesPlaced: Object.values(tileCounts).reduce((sum, count) => sum + count, 0)
+      }));
+
+      // Clear saved game state when victory is achieved
+      clearGameState();
       // Start falling animation after a short delay
       setTimeout(() => {
         setGameState('ending');
@@ -134,6 +305,13 @@ const Game = () => {
     const hasCheatHash = window.location.hash === '#obemortel';
     setCheatMode(hasCheatHash);
   }, []);
+
+  // Auto-save game state when it changes (but not during victory/reset states)
+  useEffect(() => {
+    if (gameState === 'playing') {
+      saveGameState(resources, tiles, tileCounts, selectedTileType, gameStats);
+    }
+  }, [resources, tiles, tileCounts, selectedTileType, gameStats, gameState]);
 
   const startFallingAnimation = () => {
     const tileEntries = Array.from(tiles.entries());
@@ -173,6 +351,9 @@ const Game = () => {
   };
 
   const resetGameState = () => {
+    // Clear saved game state
+    clearGameState();
+
     setResources({
       [RESOURCE_TYPES.WOOD]: 0,
       [RESOURCE_TYPES.STONE]: 0,
@@ -200,6 +381,19 @@ const Game = () => {
     setFallingTiles([]);
     setNotification(null);
     setIsResetting(false);
+
+    // Reset statistics
+    setGameStats({
+      totalResourcesGenerated: {
+        [RESOURCE_TYPES.WOOD]: 0,
+        [RESOURCE_TYPES.STONE]: 0,
+        [RESOURCE_TYPES.METAL]: 0,
+        [RESOURCE_TYPES.GOLD]: 0
+      },
+      totalTilesPlaced: 0,
+      gameStartTime: Date.now(),
+      gameDuration: 0
+    });
   };
 
   const handleReset = () => {
@@ -310,26 +504,7 @@ const Game = () => {
         >
         <ambientLight intensity={0.6} />
         <directionalLight position={[10, 10, 5]} intensity={1} />
-        <OrbitControls
-          enablePan={true}
-          enableZoom={true}
-          enableRotate={true}
-          minDistance={5}
-          maxDistance={50}
-          maxPolarAngle={Math.PI / 2.1}
-          minPolarAngle={0.1}
-          touches={{
-            ONE: 0, // Touch rotate
-            TWO: 2  // Touch zoom/pan
-          }}
-          mouseButtons={{
-            LEFT: 0,   // Mouse rotate
-            MIDDLE: 1, // Mouse zoom
-            RIGHT: 2   // Mouse pan
-          }}
-          enableDamping={true}
-          dampingFactor={0.05}
-        />
+        <CameraController />
         <HexGrid
           tiles={tiles}
           setTiles={setTiles}
@@ -352,6 +527,10 @@ const Game = () => {
         ref={resourceDisplayRef}
         resources={resources}
         resourcesPerSecond={resourcesPerSecond}
+        baseResourcesPerSecond={baseResourcesPerSecond}
+        woodBonusPercent={woodBonusPercent}
+        stoneBonusPercent={stoneBonusPercent}
+        metalBonusPercent={metalBonusPercent}
         onReset={handleReset}
       />
 
@@ -474,13 +653,15 @@ const Game = () => {
           left: '0',
           width: '100%',
           height: '100%',
-          background: 'rgba(0, 0, 0, 0.8)',
+          background: 'rgba(0, 0, 0, 0.9)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           color: 'white',
-          zIndex: 10000
+          zIndex: 10000,
+          overflow: 'auto',
+          padding: '20px'
         }}>
           <div style={{
             fontSize: '48px',
@@ -492,11 +673,58 @@ const Game = () => {
           </div>
           <div style={{
             fontSize: '24px',
-            marginBottom: '40px',
+            marginBottom: '30px',
             textAlign: 'center'
           }}>
             Your empire has risen and fallen into legend
           </div>
+
+          {/* Game Statistics */}
+          <div style={{
+            background: 'rgba(255, 255, 255, 0.1)',
+            borderRadius: '15px',
+            padding: '30px',
+            marginBottom: '30px',
+            maxWidth: '600px',
+            width: '100%'
+          }}>
+            <div style={{
+              fontSize: '28px',
+              fontWeight: 'bold',
+              marginBottom: '20px',
+              textAlign: 'center'
+            }}>
+              📊 Game Statistics
+            </div>
+
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
+              gap: '20px'
+            }}>
+              {/* Resources Generated */}
+              <div>
+                <h3 style={{ marginBottom: '10px', color: '#FFD166' }}>Resources Generated:</h3>
+                <div style={{ fontSize: '14px' }}>
+                  <div>🌳 Wood: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.WOOD].toLocaleString()}</div>
+                  <div>🪨 Stone: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.STONE].toLocaleString()}</div>
+                  <div>⚙️ Metal: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.METAL].toLocaleString()}</div>
+                  <div>🪙 Gold: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.GOLD].toLocaleString()}</div>
+                </div>
+              </div>
+
+              {/* Game Info */}
+              <div>
+                <h3 style={{ marginBottom: '10px', color: '#FFD166' }}>Game Info:</h3>
+                <div style={{ fontSize: '14px' }}>
+                  <div>🏗️ Total Tiles: {gameStats.totalTilesPlaced}</div>
+                  <div>⏱️ Duration: {Math.floor(gameStats.gameDuration / 60000)}m {Math.floor((gameStats.gameDuration % 60000) / 1000)}s</div>
+                  <div>🏆 Final Resources: {(resources[RESOURCE_TYPES.WOOD] + resources[RESOURCE_TYPES.STONE] + resources[RESOURCE_TYPES.METAL] + resources[RESOURCE_TYPES.GOLD]).toLocaleString()}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <button
             onClick={resetGameState}
             style={{

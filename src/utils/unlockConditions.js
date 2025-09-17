@@ -57,6 +57,15 @@ export function isUnlocked(tileType, resources, tileCounts) {
     case TILE_TYPES.GOLD_PRODUCER:
       return resources.metal >= 100 && resources.stone >= 200; // 10 * 10 and 20 * 10
 
+    case TILE_TYPES.PARC:
+      return resources.gold >= 5; // Requires at least 5 gold to unlock parcs
+
+    case TILE_TYPES.QUARRY:
+      return resources.gold >= 8; // Requires at least 8 gold to unlock quarry
+
+    case TILE_TYPES.FOUNDRY:
+      return resources.gold >= 12; // Requires at least 12 gold to unlock foundry
+
     case TILE_TYPES.HOUSE:
       return resources.wood >= 50; // 5 * 10
 

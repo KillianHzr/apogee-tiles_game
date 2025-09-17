@@ -1,7 +1,7 @@
 import React from 'react';
 import { RESOURCE_TYPES } from '../utils/gameConstants';
 
-const ResourceDisplay = React.forwardRef(({ resources, resourcesPerSecond, onReset }, ref) => {
+const ResourceDisplay = React.forwardRef(({ resources, resourcesPerSecond, baseResourcesPerSecond, woodBonusPercent, stoneBonusPercent, metalBonusPercent, onReset }, ref) => {
   const resourceIcons = {
     [RESOURCE_TYPES.WOOD]: '🌳',
     [RESOURCE_TYPES.STONE]: '🪨',
@@ -64,7 +64,22 @@ const ResourceDisplay = React.forwardRef(({ resources, resourcesPerSecond, onRes
                 fontWeight: 'normal',
                 whiteSpace: 'nowrap'
               }}>
-                +{resourcesPerSecond[resourceType]}/s
+                +{Math.round(resourcesPerSecond[resourceType])}/s
+                {resourceType === RESOURCE_TYPES.WOOD && woodBonusPercent > 0 && (
+                  <span style={{ color: '#FFD700' }}>
+                    {' '}(+{woodBonusPercent}%)
+                  </span>
+                )}
+                {resourceType === RESOURCE_TYPES.STONE && stoneBonusPercent > 0 && (
+                  <span style={{ color: '#3498DB' }}>
+                    {' '}(+{stoneBonusPercent}%)
+                  </span>
+                )}
+                {resourceType === RESOURCE_TYPES.METAL && metalBonusPercent > 0 && (
+                  <span style={{ color: '#9B59B6' }}>
+                    {' '}(+{metalBonusPercent}%)
+                  </span>
+                )}
               </span>
             )}
           </div>
