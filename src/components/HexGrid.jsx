@@ -62,6 +62,12 @@ const HexGrid = ({
       return;
     }
 
+    // Check if a tile type is selected
+    if (!selectedTileType) {
+      showNotification('Sélectionnez d\'abord un type de tuile');
+      return;
+    }
+
     const key = hexKey(hex);
     const existingTile = tiles.get(key);
 

@@ -235,8 +235,17 @@ const Game = () => {
     [RESOURCE_TYPES.METAL]: baseResourcesPerSecond[RESOURCE_TYPES.METAL] + metalBonus
   };
 
-  // Production tick every second
+  // Production tick every second - only when playing
   useEffect(() => {
+    if (gameState !== 'playing') {
+      // Stop production if not in playing state
+      if (productionTimerRef.current) {
+        clearInterval(productionTimerRef.current);
+        productionTimerRef.current = null;
+      }
+      return;
+    }
+
     const startProduction = () => {
       productionTimerRef.current = setInterval(() => {
         setResources(prevResources => {
@@ -276,18 +285,18 @@ const Game = () => {
         clearInterval(productionTimerRef.current);
       }
     };
-  }, [tiles]);
+  }, [tiles, gameState]);
 
   // Check for victory condition when Empire is placed
   useEffect(() => {
     if (tileCounts[TILE_TYPES.EMPIRE] > 0 && gameState === 'playing') {
       setGameState('victory');
 
-      // Update final stats
+      // Update final stats - count actual tiles placed on terrain, not purchased tiles
       setGameStats(prevStats => ({
         ...prevStats,
         gameDuration: Date.now() - prevStats.gameStartTime,
-        totalTilesPlaced: Object.values(tileCounts).reduce((sum, count) => sum + count, 0)
+        totalTilesPlaced: tiles.size // Count actual tiles on the terrain
       }));
 
       // Clear saved game state when victory is achieved
@@ -318,11 +327,27 @@ const Game = () => {
     const shuffledTiles = [...tileEntries].sort(() => Math.random() - 0.5);
 
     let delay = 0;
+    let currentIndex = 0;
+    let tilesInCurrentWave = 1; // Start with 1 tile
+    let tilesProcessedInWave = 0;
+
     shuffledTiles.forEach(([key, tile], index) => {
       setTimeout(() => {
         setFallingTiles(prev => [...prev, key]);
       }, delay);
-      delay += Math.max(50, 500 - index * 10); // Faster and faster
+
+      tilesProcessedInWave++;
+
+      // If we've processed all tiles in current wave
+      if (tilesProcessedInWave >= tilesInCurrentWave) {
+        // Move to next wave - increase by 1, add delay
+        delay += 600; // Wave delay
+        tilesInCurrentWave += 1; // Next wave has 1 more tile
+        tilesProcessedInWave = 0;
+      } else {
+        // Within same wave - small delay between tiles
+        delay += 100;
+      }
     });
 
     // Show end screen after all tiles have fallen
@@ -454,7 +479,7 @@ const Game = () => {
       width: '100vw',
       height: '100vh',
       position: 'relative',
-      background: TILE_COLORS[selectedTileType],
+      background: selectedTileType ? TILE_COLORS[selectedTileType] : '#000000',
       border: 'none',
       padding: '8px',
       borderRadius: '20px',
