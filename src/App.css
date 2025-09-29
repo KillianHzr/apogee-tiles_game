@@ -3,7 +3,7 @@
   height: 100vh;
   position: relative;
   overflow: hidden;
-  background: var(--selected-tile-color, linear-gradient(135deg, #1e3c72 0%, #2a5298 100%));
+  background: var(--selected-tile-color, #282c34);
   transition: all 0.3s ease-out;
 }
 

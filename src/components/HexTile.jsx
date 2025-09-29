@@ -22,7 +22,7 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       case TILE_TYPES.GOLD_PRODUCER:
         height = 0.9;
         break;
-      case TILE_TYPES.PARC:
+      case TILE_TYPES.PARK:
         height = 0.8;
         break;
       case TILE_TYPES.QUARRY:
@@ -78,7 +78,7 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       case TILE_TYPES.GOLD_PRODUCER:
         height = 0.9;
         break;
-      case TILE_TYPES.PARC:
+      case TILE_TYPES.PARK:
         height = 0.8;
         break;
       case TILE_TYPES.QUARRY:

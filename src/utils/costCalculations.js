@@ -45,7 +45,7 @@ export function calculateTileCost(tileType, currentCount) {
       }
       return goldCosts;
 
-    case TILE_TYPES.PARC:
+    case TILE_TYPES.PARK:
       // Cost increases with gold: 5, 10, 20, 35, 60...
       const baseCost = 5;
       const multiplier = Math.pow(1.7, index - 1);

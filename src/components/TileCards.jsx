@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { TILE_TYPES, TILE_COLORS, TILE_NAMES, TILE_DESCRIPTIONS, MAX_TILES_PER_TYPE, RESOURCE_TYPES } from '../utils/gameConstants';
 import { calculateTileCost } from '../utils/costCalculations';
 import { isUnlocked, calculateStructureRequirement } from '../utils/unlockConditions';
+import { RESOURCE_ICONS, TILE_ICONS, SvgIcon } from '../assets/icons/index.jsx';
 
 const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, uniformHeight, onHeightMeasured }) => {
   const [isHovered, setIsHovered] = useState(false);
@@ -13,12 +14,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
   const unlocked = isUnlocked(tileType, resources, tileCounts);
   const atMaxCapacity = currentCount >= maxCount;
 
-  const resourceIcons = {
-    [RESOURCE_TYPES.WOOD]: '🌳',
-    [RESOURCE_TYPES.STONE]: '🪨',
-    [RESOURCE_TYPES.METAL]: '⚙️',
-    [RESOURCE_TYPES.GOLD]: '🪙'
-  };
+  const resourceIcons = RESOURCE_ICONS;
 
   // Get structure requirement if applicable
   const structureReq = calculateStructureRequirement(tileType, currentCount);
@@ -34,22 +30,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
   }, [currentCount, cost, structureReq, unlocked, atMaxCapacity, onHeightMeasured]);
 
   const getTileIcon = () => {
-    switch(tileType) {
-      case TILE_TYPES.WOOD_PRODUCER: return '🌳';
-      case TILE_TYPES.STONE_PRODUCER: return '🪨';
-      case TILE_TYPES.METAL_PRODUCER: return '⚙️';
-      case TILE_TYPES.GOLD_PRODUCER: return '🪙';
-      case TILE_TYPES.PARC: return '🌲';
-      case TILE_TYPES.QUARRY: return '🏗️';
-      case TILE_TYPES.FOUNDRY: return '🏭';
-      case TILE_TYPES.HOUSE: return '🏠';
-      case TILE_TYPES.VILLAGE: return '🏘️';
-      case TILE_TYPES.CITY: return '🏙️';
-      case TILE_TYPES.CASTLE: return '🏰';
-      case TILE_TYPES.EMPIRE: return '👑';
-      case TILE_TYPES.EMPTY: return '🌱';
-      default: return '❓';
-    }
+    return TILE_ICONS[tileType] || TILE_ICONS[TILE_TYPES.EMPTY];
   };
 
   return (
@@ -104,7 +85,12 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
           fontSize: '24px',
           fontWeight: 'bold'
         }}>
-          {getTileIcon()}
+          <SvgIcon
+            src={getTileIcon()}
+            alt={TILE_NAMES[tileType]}
+            size={24}
+            isWhite={!unlocked}
+          />
         </div>
 
         {/* Content */}
@@ -181,7 +167,12 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
                         color: resources[resourceType] >= amount ? '#22c55e' : '#ef4444',
                         fontSize: '10px'
                       }}>
-                        <span>{resourceIcons[resourceType]}</span>
+                        <SvgIcon
+                          src={resourceIcons[resourceType]}
+                          alt={resourceType}
+                          size={12}
+                          isWhite={false}
+                        />
                         <span>{amount || 0}</span>
                       </div>
                     ))}
@@ -227,7 +218,7 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
       TILE_TYPES.GOLD_PRODUCER
     ],
     upgrades: [
-      TILE_TYPES.PARC,
+      TILE_TYPES.PARK,
       TILE_TYPES.QUARRY,
       TILE_TYPES.FOUNDRY
     ],
@@ -293,7 +284,7 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
         display: 'flex',
         gap: '10px',
         zIndex: 101,
-        background: 'rgba(0, 0, 0, 0.8)',
+        background: 'rgba(40, 44, 52, 1)',
         borderRadius: '12px',
         padding: '8px'
       }}>

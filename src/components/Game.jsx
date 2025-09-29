@@ -6,10 +6,27 @@ import HexGrid from './HexGrid';
 import ResourceDisplay from './ResourceDisplay';
 import TileCards from './TileCards';
 import { TILE_TYPES, RESOURCE_TYPES, PRODUCTION_INTERVAL, MAX_TILES_PER_TYPE, TILE_COLORS } from '../utils/gameConstants';
+import { RESOURCE_ICONS, SvgIcon } from '../assets/icons/index.jsx';
+import dayIcon from '../assets/icons/day.svg?url';
+import nightIcon from '../assets/icons/night.svg?url';
 
 // Create a ref to pass the selected tile type to the parent
 let selectedTileTypeRef = null;
 import { hexKey } from '../utils/hexUtils';
+
+// Theme configurations
+const THEMES = {
+  jour: {
+    name: 'Jour',
+    center: '#4a6fa5',
+    edges: '#2d4373'
+  },
+  nuit: {
+    name: 'Nuit',
+    center: '#2c3e50',
+    edges: '#0f0f23'
+  }
+};
 
 // localStorage keys
 const SAVE_KEY = 'tiles-game-save';
@@ -151,7 +168,7 @@ const Game = () => {
 
   // Update CSS variable when selectedTileType changes
   React.useEffect(() => {
-    document.documentElement.style.setProperty('--selected-tile-color', TILE_COLORS[selectedTileType]);
+    document.documentElement.style.setProperty('--selected-tile-color', selectedTileType ? TILE_COLORS[selectedTileType] : '#282c34');
   }, [selectedTileType]);
   const [hoveredHex, setHoveredHex] = useState(null);
   const [gameState, setGameState] = useState('playing'); // 'playing', 'victory', 'ending'
@@ -160,6 +177,14 @@ const Game = () => {
   const resourceDisplayRef = useRef(null);
   const [isResetting, setIsResetting] = useState(false);
   const [cheatMode, setCheatMode] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [currentTheme, setCurrentTheme] = useState(() => {
+    // Detect user's system theme preference
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      return 'nuit';
+    }
+    return 'jour';
+  });
 
   // Game statistics
   const [gameStats, setGameStats] = useState(() => {
@@ -207,7 +232,7 @@ const Game = () => {
       case TILE_TYPES.GOLD_PRODUCER:
         baseResourcesPerSecond[RESOURCE_TYPES.GOLD] += 1;
         break;
-      case TILE_TYPES.PARC:
+      case TILE_TYPES.PARK:
         parcCount += 1;
         break;
       case TILE_TYPES.QUARRY:
@@ -479,7 +504,7 @@ const Game = () => {
       width: '100vw',
       height: '100vh',
       position: 'relative',
-      background: selectedTileType ? TILE_COLORS[selectedTileType] : '#000000',
+      background: selectedTileType ? TILE_COLORS[selectedTileType] : '#282c34',
       border: 'none',
       padding: '8px',
       borderRadius: '20px',
@@ -525,7 +550,7 @@ const Game = () => {
       }}>
         <Canvas
           camera={{ position: [0, 10, 10], fov: 60 }}
-          style={{ background: 'linear-gradient(135deg, #1e3c72 0%, #2a5298 100%)' }}
+          style={{ background: `radial-gradient(circle, ${THEMES[currentTheme].center} 0%, ${THEMES[currentTheme].edges} 100%)` }}
         >
         <ambientLight intensity={0.6} />
         <directionalLight position={[10, 10, 5]} intensity={1} />
@@ -556,8 +581,185 @@ const Game = () => {
         woodBonusPercent={woodBonusPercent}
         stoneBonusPercent={stoneBonusPercent}
         metalBonusPercent={metalBonusPercent}
-        onReset={handleReset}
       />
+
+      {/* Top Right Controls */}
+      <div style={{
+        position: 'absolute',
+        top: '25px',
+        right: '25px',
+        display: 'flex',
+        alignItems: 'center',
+        gap: '10px',
+        zIndex: 200
+      }}>
+        {/* Reset Button */}
+        <button
+          onClick={tiles.size > 1 ? () => setShowResetConfirm(true) : undefined}
+          disabled={tiles.size <= 1}
+          style={{
+            background: 'rgba(40, 44, 52, 1)',
+            color: tiles.size > 1 ? 'white' : '#666666',
+            border: `1px solid ${tiles.size > 1 ? 'rgba(255, 255, 255, 0.3)' : '#444444'}`,
+            padding: '8px 12px',
+            borderRadius: '8px',
+            cursor: tiles.size > 1 ? 'pointer' : 'not-allowed',
+            fontWeight: 'bold',
+            fontSize: '14px',
+            transition: 'all 0.3s ease',
+            backdropFilter: 'blur(10px)',
+            width: 'fit-content',
+            height: '40px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: tiles.size > 1 ? 1 : 0.5
+          }}
+          onMouseEnter={(e) => {
+            if (tiles.size > 1) {
+              e.target.style.background = '#ff4444';
+              e.target.style.border = '1px solid #ff4444';
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (tiles.size > 1) {
+              e.target.style.background = 'rgba(40, 44, 52, 1)';
+              e.target.style.border = '1px solid rgba(255, 255, 255, 0.3)';
+            }
+          }}
+        >
+          Reset
+        </button>
+
+        {/* Day/Night Theme Switch */}
+        <button
+          onClick={() => setCurrentTheme(currentTheme === 'jour' ? 'nuit' : 'jour')}
+          style={{
+            background: 'rgba(40, 44, 52, 1)',
+            color: 'white',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            padding: '8px',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '40px',
+            height: '40px',
+            transition: 'all 0.3s ease',
+            backdropFilter: 'blur(10px)'
+          }}
+          title={currentTheme === 'jour' ? 'Passer en mode nuit' : 'Passer en mode jour'}
+        >
+          <img
+            src={currentTheme === 'jour' ? dayIcon : nightIcon}
+            alt={currentTheme === 'jour' ? 'Jour' : 'Nuit'}
+            style={{
+              width: '20px',
+              height: '20px',
+              filter: 'brightness(0) saturate(100%) invert(1)'
+            }}
+          />
+        </button>
+      </div>
+
+      {/* Reset Confirmation Modal */}
+      {showResetConfirm && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          background: 'rgba(0, 0, 0, 0.7)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 10000
+        }}>
+          <div style={{
+            background: 'rgba(40, 44, 52, 1)',
+            color: 'white',
+            padding: '30px',
+            borderRadius: '15px',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
+            backdropFilter: 'blur(10px)',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
+            maxWidth: '400px',
+            textAlign: 'center'
+          }}>
+            <div style={{
+              fontSize: '24px',
+              marginBottom: '15px'
+            }}>
+              ⚠️ Confirmer le reset
+            </div>
+            <div style={{
+              fontSize: '16px',
+              marginBottom: '25px',
+              color: '#cccccc',
+              lineHeight: '1.4'
+            }}>
+              Êtes-vous sûr de vouloir recommencer ? Toutes vos tuiles et ressources seront perdues.
+            </div>
+            <div style={{
+              display: 'flex',
+              gap: '15px',
+              justifyContent: 'center'
+            }}>
+              <button
+                onClick={() => setShowResetConfirm(false)}
+                style={{
+                  background: 'rgba(255, 255, 255, 0.1)',
+                  color: 'white',
+                  border: '1px solid rgba(255, 255, 255, 0.3)',
+                  padding: '10px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  fontWeight: 'bold',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.background = 'rgba(255, 255, 255, 0.2)';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.background = 'rgba(255, 255, 255, 0.1)';
+                }}
+              >
+                Annuler
+              </button>
+              <button
+                onClick={() => {
+                  setShowResetConfirm(false);
+                  handleReset();
+                }}
+                style={{
+                  background: '#ff4444',
+                  color: 'white',
+                  border: '1px solid #ff4444',
+                  padding: '10px 20px',
+                  borderRadius: '8px',
+                  cursor: 'pointer',
+                  fontSize: '14px',
+                  fontWeight: 'bold',
+                  transition: 'all 0.3s ease'
+                }}
+                onMouseEnter={(e) => {
+                  e.target.style.background = '#cc3333';
+                  e.target.style.border = '1px solid #cc3333';
+                }}
+                onMouseLeave={(e) => {
+                  e.target.style.background = '#ff4444';
+                  e.target.style.border = '1px solid #ff4444';
+                }}
+              >
+                Confirmer Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {gameState !== 'ending' && gameState !== 'ended' && !isResetting && (
         <TileCards
@@ -572,7 +774,7 @@ const Game = () => {
       {cheatMode && (
         <div style={{
           position: 'absolute',
-          top: '10px',
+          bottom: '10px',
           right: '10px',
           background: 'rgba(0, 0, 0, 0.9)',
           color: 'white',
@@ -645,6 +847,7 @@ const Game = () => {
           </button>
         </div>
       )}
+
 
       {/* Victory Message */}
       {gameState === 'victory' && (
@@ -731,10 +934,22 @@ const Game = () => {
               <div>
                 <h3 style={{ marginBottom: '10px', color: '#FFD166' }}>Resources Generated:</h3>
                 <div style={{ fontSize: '14px' }}>
-                  <div>🌳 Wood: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.WOOD].toLocaleString()}</div>
-                  <div>🪨 Stone: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.STONE].toLocaleString()}</div>
-                  <div>⚙️ Metal: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.METAL].toLocaleString()}</div>
-                  <div>🪙 Gold: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.GOLD].toLocaleString()}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                    <SvgIcon src={RESOURCE_ICONS[RESOURCE_TYPES.WOOD]} alt="Wood" size={16} isWhite={true} />
+                    Wood: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.WOOD].toLocaleString()}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                    <SvgIcon src={RESOURCE_ICONS[RESOURCE_TYPES.STONE]} alt="Stone" size={16} isWhite={true} />
+                    Stone: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.STONE].toLocaleString()}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                    <SvgIcon src={RESOURCE_ICONS[RESOURCE_TYPES.METAL]} alt="Metal" size={16} isWhite={true} />
+                    Metal: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.METAL].toLocaleString()}
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                    <SvgIcon src={RESOURCE_ICONS[RESOURCE_TYPES.GOLD]} alt="Gold" size={16} isWhite={true} />
+                    Gold: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.GOLD].toLocaleString()}
+                  </div>
                 </div>
               </div>
 
