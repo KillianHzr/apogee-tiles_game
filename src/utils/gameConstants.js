@@ -15,19 +15,26 @@ export const TILE_TYPES = {
 };
 
 export const TILE_COLORS = {
-  [TILE_TYPES.EMPTY]: '#F8F9FA',
-  [TILE_TYPES.WOOD_PRODUCER]: '#06D6A0',
-  [TILE_TYPES.STONE_PRODUCER]: '#7EBAFF',
-  [TILE_TYPES.METAL_PRODUCER]: '#C08EFF',
-  [TILE_TYPES.GOLD_PRODUCER]: '#FFD166',
-  [TILE_TYPES.PARK]: '#2ECC71',
-  [TILE_TYPES.QUARRY]: '#3498DB',
-  [TILE_TYPES.FOUNDRY]: '#9B59B6',
-  [TILE_TYPES.HOUSE]: '#118AB2',
-  [TILE_TYPES.VILLAGE]: '#EF476F',
-  [TILE_TYPES.CITY]: '#073B4C',
-  [TILE_TYPES.CASTLE]: '#6C757D',
-  [TILE_TYPES.EMPIRE]: '#F4D35E'
+  // Terrain - Blanc pur
+  [TILE_TYPES.EMPTY]: '#FFFFFF',
+
+  // Productions - Couleurs vives et naturelles
+  [TILE_TYPES.WOOD_PRODUCER]: '#32CD32',    // Vert lime (bois/nature)
+  [TILE_TYPES.STONE_PRODUCER]: '#DEB887',   // Beige burlywood (pierre)
+  [TILE_TYPES.METAL_PRODUCER]: '#87CEEB',   // Bleu ciel (métal brillant)
+  [TILE_TYPES.GOLD_PRODUCER]: '#FFD700',    // Or jaune
+
+  // Upgrades - Variations plus vives de leurs ressources
+  [TILE_TYPES.PARK]: '#228B22',             // Vert forêt (scierie = bois)
+  [TILE_TYPES.QUARRY]: '#CD853F',           // Brun peru (carrière = pierre)
+  [TILE_TYPES.FOUNDRY]: '#4682B4',          // Bleu acier (forge = métal)
+
+  // Structures - Dégradé rouge (progression civilisationnelle)
+  [TILE_TYPES.HOUSE]: '#FF7B7A',            // Rouge corail
+  [TILE_TYPES.VILLAGE]: '#FF5858',          // Rouge moyen
+  [TILE_TYPES.CITY]: '#FD3F3F',             // Rouge intense
+  [TILE_TYPES.CASTLE]: '#F61818',           // Rouge puissant
+  [TILE_TYPES.EMPIRE]: '#E6110B'            // Rouge ultime (prestige)
 };
 
 export const TILE_NAMES = {

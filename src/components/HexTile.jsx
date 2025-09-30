@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { hexToWorldPosition } from '../utils/hexUtils';
 import { TILE_COLORS, TILE_TYPES } from '../utils/gameConstants';
 
-const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, canPlace, isFalling }) => {
+const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, canPlace, isFalling, currentTheme }) => {
   const meshRef = useRef();
   const outlineRef = useRef();
 
@@ -118,11 +118,21 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
     if (isHovered && canPlace) {
       return TILE_COLORS[selectedTileType];
     }
-    return '#E0E0E0'; // Default empty color
+    return TILE_COLORS[TILE_TYPES.EMPTY]; // Use consistent empty color
   };
 
   const color = getColor();
-  const opacity = tile ? 1 : (isHovered && canPlace ? 0.7 : 0.3);
+
+  // Theme-based opacity for empty tiles
+  const getEmptyTileOpacity = () => {
+    if (currentTheme === 'jour') {
+      return 0.7;
+    } else {
+      return 0.4;
+    }
+  };
+
+  const opacity = tile ? 1 : (isHovered && canPlace ? 0.7 : getEmptyTileOpacity());
 
   // Reset rotation when not falling
   React.useEffect(() => {

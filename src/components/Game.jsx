@@ -19,7 +19,7 @@ const THEMES = {
   jour: {
     name: 'Jour',
     center: '#4a6fa5',
-    edges: '#2d4373'
+    edges: '#59a8bf'
   },
   nuit: {
     name: 'Nuit',
@@ -177,6 +177,7 @@ const Game = () => {
   const resourceDisplayRef = useRef(null);
   const [isResetting, setIsResetting] = useState(false);
   const [cheatMode, setCheatMode] = useState(false);
+  const [allStructuresUnlocked, setAllStructuresUnlocked] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(() => {
     // Detect user's system theme preference
@@ -431,6 +432,7 @@ const Game = () => {
     setFallingTiles([]);
     setNotification(null);
     setIsResetting(false);
+    setAllStructuresUnlocked(false);
 
     // Reset statistics
     setGameStats({
@@ -489,6 +491,11 @@ const Game = () => {
     };
     setTileCounts(newTileCounts);
     showNotification('🏰 Prêt pour l\'Empire!', 'success');
+  };
+
+  const unlockAllStructures = () => {
+    setAllStructuresUnlocked(true);
+    showNotification('🏘️ Toutes les structures débloquées! (Plus de requirements)', 'success');
   };
 
   const showNotification = (message, type = 'error') => {
@@ -569,6 +576,8 @@ const Game = () => {
           fallingTiles={fallingTiles}
           showNotification={showNotification}
           isResetting={isResetting}
+          allStructuresUnlocked={allStructuresUnlocked}
+          currentTheme={currentTheme}
         />
         </Canvas>
       </div>
@@ -767,6 +776,7 @@ const Game = () => {
           setSelectedTileType={setSelectedTileType}
           tileCounts={tileCounts}
           resources={resources}
+          allStructuresUnlocked={allStructuresUnlocked}
         />
       )}
 
@@ -802,6 +812,20 @@ const Game = () => {
             }}
           >
             💰 Mega Resources
+          </button>
+          <button
+            onClick={unlockAllStructures}
+            style={{
+              background: '#8b5cf6',
+              color: 'white',
+              border: 'none',
+              padding: '8px 12px',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              fontSize: '12px'
+            }}
+          >
+            🏘️ Unlock All Structures
           </button>
           <button
             onClick={skipToEmpire}

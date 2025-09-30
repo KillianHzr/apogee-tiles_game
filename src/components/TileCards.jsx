@@ -4,14 +4,14 @@ import { calculateTileCost } from '../utils/costCalculations';
 import { isUnlocked, calculateStructureRequirement } from '../utils/unlockConditions';
 import { RESOURCE_ICONS, TILE_ICONS, SvgIcon } from '../assets/icons/index.jsx';
 
-const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, uniformHeight, onHeightMeasured }) => {
+const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, uniformHeight, onHeightMeasured, allStructuresUnlocked }) => {
   const [isHovered, setIsHovered] = useState(false);
   const cardRef = useRef(null);
 
   const currentCount = tileCounts[tileType] || 0;
   const maxCount = MAX_TILES_PER_TYPE[tileType];
   const cost = calculateTileCost(tileType, currentCount);
-  const unlocked = isUnlocked(tileType, resources, tileCounts);
+  const unlocked = isUnlocked(tileType, resources, tileCounts, allStructuresUnlocked);
   const atMaxCapacity = currentCount >= maxCount;
 
   const resourceIcons = RESOURCE_ICONS;
@@ -135,7 +135,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
             </div>
 
             {/* Structure Requirements */}
-            {structureReq && (
+            {structureReq && !allStructuresUnlocked && (
               <div style={{ marginBottom: '8px' }}>
                 <div style={{ fontWeight: 'bold', marginBottom: '3px', fontSize: '10px' }}>Requires:</div>
                 <div style={{
@@ -204,7 +204,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
   );
 };
 
-const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resources }) => {
+const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resources, allStructuresUnlocked }) => {
   const [cardHeights, setCardHeights] = useState({});
   const [uniformHeight, setUniformHeight] = useState(null);
   const [activeCategory, setActiveCategory] = useState('productions');
@@ -338,6 +338,7 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
             resources={resources}
             uniformHeight={uniformHeight}
             onHeightMeasured={handleHeightMeasured}
+            allStructuresUnlocked={allStructuresUnlocked}
           />
         ))}
       </div>

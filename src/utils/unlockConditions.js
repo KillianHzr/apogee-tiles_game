@@ -42,7 +42,11 @@ export function calculateStructureRequirement(tileType, currentCount) {
   return { type: requiredType, count: required };
 }
 
-export function isUnlocked(tileType, resources, tileCounts) {
+export function isUnlocked(tileType, resources, tileCounts, allStructuresUnlocked = false) {
+  // If all structures are unlocked via cheat, bypass structure requirements
+  if (allStructuresUnlocked && [TILE_TYPES.HOUSE, TILE_TYPES.VILLAGE, TILE_TYPES.CITY, TILE_TYPES.CASTLE, TILE_TYPES.EMPIRE].includes(tileType)) {
+    return true;
+  }
   switch (tileType) {
     case TILE_TYPES.EMPTY:
     case TILE_TYPES.WOOD_PRODUCER:
@@ -93,9 +97,9 @@ export function isUnlocked(tileType, resources, tileCounts) {
   }
 }
 
-export function canPlaceTile(tileType, currentCount, resources, tileCounts) {
+export function canPlaceTile(tileType, currentCount, resources, tileCounts, allStructuresUnlocked = false) {
   // Check if type is unlocked
-  if (!isUnlocked(tileType, resources, tileCounts)) {
+  if (!isUnlocked(tileType, resources, tileCounts, allStructuresUnlocked)) {
     return { canPlace: false, reason: 'Not unlocked yet' };
   }
 

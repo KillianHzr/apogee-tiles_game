@@ -20,7 +20,9 @@ const HexGrid = ({
   gameState,
   fallingTiles,
   showNotification,
-  isResetting
+  isResetting,
+  allStructuresUnlocked,
+  currentTheme
 }) => {
   const { camera, raycaster, mouse } = useThree();
   const meshRef = useRef();
@@ -91,7 +93,7 @@ const HexGrid = ({
 
     // Check unlock conditions and quotas
     const currentCount = tileCounts[selectedTileType];
-    const placementCheck = canPlaceTile(selectedTileType, currentCount, resources, tileCounts);
+    const placementCheck = canPlaceTile(selectedTileType, currentCount, resources, tileCounts, allStructuresUnlocked);
 
     if (!placementCheck.canPlace) {
       showNotification(placementCheck.reason);
@@ -163,6 +165,7 @@ const HexGrid = ({
             selectedTileType={selectedTileType}
             canPlace={!tile && (tiles.size === 0 || getHexNeighbors(hex).some(neighbor => tiles.has(hexKey(neighbor))))}
             isFalling={fallingTiles.includes(key) || isResetting}
+            currentTheme={currentTheme}
           />
         );
       })}
