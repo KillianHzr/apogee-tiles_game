@@ -21,13 +21,13 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
 
   const cardWidth = 'clamp(120px, 12vw, 140px)';
 
-  // Measure card height when it mounts or content changes
+  // Measure card height only when it mounts
   useEffect(() => {
     if (cardRef.current && onHeightMeasured) {
       const height = cardRef.current.scrollHeight;
-      onHeightMeasured(height);
+      onHeightMeasured(tileType, height);
     }
-  }, [currentCount, cost, structureReq, unlocked, atMaxCapacity, onHeightMeasured]);
+  }, [tileType, onHeightMeasured]);
 
   const getTileIcon = () => {
     return TILE_ICONS[tileType] || TILE_ICONS[TILE_TYPES.EMPTY];
@@ -237,8 +237,11 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
   // Handle height measurement from cards
   const handleHeightMeasured = useCallback((tileType, height) => {
     setCardHeights(prev => {
-      const newHeights = { ...prev, [tileType]: height };
-      return newHeights;
+      // Only update if height actually changed
+      if (prev[tileType] === height) {
+        return prev;
+      }
+      return { ...prev, [tileType]: height };
     });
   }, []);
 
@@ -334,7 +337,7 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
             tileCounts={tileCounts}
             resources={resources}
             uniformHeight={uniformHeight}
-            onHeightMeasured={(height) => handleHeightMeasured(tileType, height)}
+            onHeightMeasured={handleHeightMeasured}
           />
         ))}
       </div>

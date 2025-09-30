@@ -692,7 +692,7 @@ const Game = () => {
               fontSize: '24px',
               marginBottom: '15px'
             }}>
-              ⚠️ Confirmer le reset
+              Confirmer
             </div>
             <div style={{
               fontSize: '16px',
