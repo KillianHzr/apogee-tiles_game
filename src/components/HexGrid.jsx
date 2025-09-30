@@ -109,10 +109,61 @@ const HexGrid = ({
 
     // Place the tile
     const newTiles = new Map(tiles);
-    newTiles.set(key, {
+    const tileData = {
       type: selectedTileType,
       hex: hex
-    });
+    };
+
+    // Add random rotation for CASTLE, HOUSE, VILLAGE, CITY, and EMPIRE tiles (aligned to hexagon sides)
+    if (selectedTileType === TILE_TYPES.CASTLE || selectedTileType === TILE_TYPES.HOUSE || selectedTileType === TILE_TYPES.VILLAGE || selectedTileType === TILE_TYPES.CITY || selectedTileType === TILE_TYPES.EMPIRE) {
+      const side = Math.floor(Math.random() * 6); // Random number 0-5
+      tileData.rotation = (side * Math.PI) / 3 + Math.PI / 6; // Rotate by 60° increments + 30° offset
+    }
+
+    // Add random rotation and variant for WOOD_PRODUCER tiles
+    if (selectedTileType === TILE_TYPES.WOOD_PRODUCER) {
+      tileData.rotation = Math.random() * Math.PI * 2; // Full random rotation for trees
+      const variants = ['large', 'medium', 'small'];
+      tileData.variant = variants[Math.floor(Math.random() * 3)]; // Random tree variant
+    }
+
+    // Add random rotation for STONE_PRODUCER tiles (aligned to hexagon sides)
+    if (selectedTileType === TILE_TYPES.STONE_PRODUCER) {
+      const side = Math.floor(Math.random() * 6); // Random number 0-5
+      tileData.rotation = (side * Math.PI) / 3 + Math.PI / 6; // Rotate by 60° increments + 30° offset
+    }
+
+    // Add random rotation for METAL_PRODUCER tiles (aligned to hexagon sides)
+    if (selectedTileType === TILE_TYPES.METAL_PRODUCER) {
+      const side = Math.floor(Math.random() * 6); // Random number 0-5
+      tileData.rotation = (side * Math.PI) / 3 + Math.PI / 6; // Rotate by 60° increments + 30° offset
+    }
+
+    // Add random rotation for GOLD_PRODUCER tiles (aligned to hexagon sides)
+    if (selectedTileType === TILE_TYPES.GOLD_PRODUCER) {
+      const side = Math.floor(Math.random() * 6); // Random number 0-5
+      tileData.rotation = (side * Math.PI) / 3 + Math.PI / 6; // Rotate by 60° increments + 30° offset
+    }
+
+    // Add random rotation for PARK tiles (aligned to hexagon sides)
+    if (selectedTileType === TILE_TYPES.PARK) {
+      const side = Math.floor(Math.random() * 6); // Random number 0-5
+      tileData.rotation = (side * Math.PI) / 3 + Math.PI / 6; // Rotate by 60° increments + 30° offset
+    }
+
+    // Add random rotation for QUARRY tiles (aligned to hexagon sides)
+    if (selectedTileType === TILE_TYPES.QUARRY) {
+      const side = Math.floor(Math.random() * 6); // Random number 0-5
+      tileData.rotation = (side * Math.PI) / 3 + Math.PI / 6; // Rotate by 60° increments + 30° offset
+    }
+
+    // Add random rotation for FOUNDRY tiles (aligned to hexagon sides)
+    if (selectedTileType === TILE_TYPES.FOUNDRY) {
+      const side = Math.floor(Math.random() * 6); // Random number 0-5
+      tileData.rotation = (side * Math.PI) / 3 + Math.PI / 6; // Rotate by 60° increments + 30° offset
+    }
+
+    newTiles.set(key, tileData);
 
     // Deduct resources
     const newResources = deductResources(resources, cost);

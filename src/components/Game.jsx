@@ -763,7 +763,7 @@ const Game = () => {
                   e.target.style.border = '1px solid #ff4444';
                 }}
               >
-                Confirmer Reset
+                Confirmer
               </button>
             </div>
           </div>
