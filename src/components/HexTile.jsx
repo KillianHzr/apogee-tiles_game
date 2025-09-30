@@ -1,8 +1,25 @@
 import React, { useRef, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { hexToWorldPosition } from '../utils/hexUtils';
 import { TILE_COLORS, TILE_TYPES } from '../utils/gameConstants';
+
+// Component for the 3D grass model
+const HexGrassModel = ({ position, scale = 1, opacity = 1 }) => {
+  const { scene } = useGLTF('/src/assets/models/tiles/base/hex_grass.gltf');
+  const modelRef = useRef();
+
+  return (
+    <primitive
+      ref={modelRef}
+      object={scene.clone()}
+      position={position}
+      scale={[scale, scale, scale]}
+      userData={{ opacity }}
+    />
+  );
+};
 
 const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, canPlace, isFalling, currentTheme }) => {
   const meshRef = useRef();
@@ -171,21 +188,48 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
         visible={false}
       />
 
-      {/* Main tile */}
-      <mesh
-        ref={meshRef}
-        geometry={tile ? extrudedGeometry : hexGeometry}
-      >
-        <meshStandardMaterial
-          color={color}
-          transparent={!tile}
-          opacity={opacity}
-          roughness={0.3}
-          metalness={0.1}
+      {/* 3D Model for EMPTY tile type */}
+      {tile && tile.type === TILE_TYPES.EMPTY && (
+        <HexGrassModel
+          position={[0, 0.5, 0]}
+          scale={0.87}
+          opacity={1}
         />
-      </mesh>
+      )}
 
-      {/* Outline for empty tiles */}
+      {/* Regular tiles (non-EMPTY) */}
+      {tile && tile.type !== TILE_TYPES.EMPTY && (
+        <mesh
+          ref={meshRef}
+          geometry={extrudedGeometry}
+        >
+          <meshStandardMaterial
+            color={color}
+            transparent={false}
+            opacity={1}
+            roughness={0.3}
+            metalness={0.1}
+          />
+        </mesh>
+      )}
+
+      {/* Original empty slot rendering */}
+      {!tile && (
+        <mesh
+          ref={meshRef}
+          geometry={hexGeometry}
+        >
+          <meshStandardMaterial
+            color={color}
+            transparent={true}
+            opacity={opacity}
+            roughness={0.3}
+            metalness={0.1}
+          />
+        </mesh>
+      )}
+
+      {/* Outline for empty slots */}
       {!tile && (
         <mesh
           position={[0, -getYPosition() + 0.01, 0]}

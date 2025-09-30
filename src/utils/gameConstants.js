@@ -38,7 +38,7 @@ export const TILE_COLORS = {
 };
 
 export const TILE_NAMES = {
-  [TILE_TYPES.EMPTY]: 'Terrain',
+  [TILE_TYPES.EMPTY]: 'Land',
   [TILE_TYPES.WOOD_PRODUCER]: 'Producer Wood',
   [TILE_TYPES.STONE_PRODUCER]: 'Producer Stone',
   [TILE_TYPES.METAL_PRODUCER]: 'Producer Metal',
@@ -54,7 +54,7 @@ export const TILE_NAMES = {
 };
 
 export const TILE_DESCRIPTIONS = {
-  [TILE_TYPES.EMPTY]: 'Basic terrain tile',
+  [TILE_TYPES.EMPTY]: 'Basic land tile',
   [TILE_TYPES.WOOD_PRODUCER]: 'Produces +1 wood every second',
   [TILE_TYPES.STONE_PRODUCER]: 'Produces +1 stone every second',
   [TILE_TYPES.METAL_PRODUCER]: 'Produces +1 metal every second',

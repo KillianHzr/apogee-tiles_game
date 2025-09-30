@@ -6,7 +6,7 @@ import HexGrid from './HexGrid';
 import ResourceDisplay from './ResourceDisplay';
 import TileCards from './TileCards';
 import { TILE_TYPES, RESOURCE_TYPES, PRODUCTION_INTERVAL, MAX_TILES_PER_TYPE, TILE_COLORS } from '../utils/gameConstants';
-import { RESOURCE_ICONS, SvgIcon } from '../assets/icons/index.jsx';
+import { RESOURCE_ICONS, TILE_ICONS, SvgIcon } from '../assets/icons/index.jsx';
 import dayIcon from '../assets/icons/day.svg?url';
 import nightIcon from '../assets/icons/night.svg?url';
 
@@ -900,51 +900,72 @@ const Game = () => {
       {/* End Screen */}
       {gameState === 'ended' && (
         <div style={{
-          position: 'absolute',
+          position: 'fixed',
           top: '0',
           left: '0',
-          width: '100%',
-          height: '100%',
-          background: 'rgba(0, 0, 0, 0.9)',
+          width: '100vw',
+          height: '100vh',
+          background: 'linear-gradient(135deg, #1a1a2e 0%, #3282b8 100%)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
           color: 'white',
-          zIndex: 10000,
+          zIndex: 50000,
           overflow: 'auto',
-          padding: '20px'
+          padding: '20px',
+          boxSizing: 'border-box'
         }}>
-          <div style={{
-            fontSize: '48px',
+
+          {/* Empire Icon */}
+          <SvgIcon
+            src={TILE_ICONS[TILE_TYPES.EMPIRE]}
+            alt="Empire"
+            size={80}
+            isWhite={true}
+            style={{
+              marginBottom: '20px',
+              filter: 'drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)) brightness(1.3)'
+            }}
+          />
+
+          {/* Title */}
+          <h1 style={{
+            fontSize: 'clamp(2rem, 6vw, 3.5rem)',
             fontWeight: 'bold',
-            marginBottom: '20px',
-            textAlign: 'center'
+            color: '#FFD700',
+            textAlign: 'center',
+            margin: '0 0 10px 0',
+            textShadow: '0 0 20px rgba(255, 215, 0, 0.5)'
           }}>
-            🏆 VICTORY! 🏆
-          </div>
-          <div style={{
-            fontSize: '24px',
-            marginBottom: '30px',
-            textAlign: 'center'
+            EMPIRE ACHIEVED!
+          </h1>
+
+          <p style={{
+            fontSize: 'clamp(1rem, 3vw, 1.2rem)',
+            color: '#bbe1fa',
+            textAlign: 'center',
+            margin: '0 0 30px 0',
+            opacity: 0.9
           }}>
-            Your empire has risen and fallen into legend
-          </div>
+            Your hexagonal empire stands eternal
+          </p>
 
           {/* Game Statistics */}
           <div style={{
             background: 'rgba(255, 255, 255, 0.1)',
             borderRadius: '15px',
             padding: '30px',
-            marginBottom: '30px',
+            margin: '0 0 30px 0',
             maxWidth: '600px',
             width: '100%'
           }}>
             <div style={{
-              fontSize: '28px',
+              fontSize: 'clamp(1.5rem, 4vw, 2rem)',
               fontWeight: 'bold',
               marginBottom: '20px',
-              textAlign: 'center'
+              textAlign: 'center',
+              color: '#FFD700'
             }}>
               📊 Game Statistics
             </div>
@@ -956,8 +977,8 @@ const Game = () => {
             }}>
               {/* Resources Generated */}
               <div>
-                <h3 style={{ marginBottom: '10px', color: '#FFD166' }}>Resources Generated:</h3>
-                <div style={{ fontSize: '14px' }}>
+                <h3 style={{ marginBottom: '10px', color: '#FFD166', fontSize: 'clamp(1rem, 3vw, 1.2rem)' }}>Resources Generated:</h3>
+                <div style={{ fontSize: 'clamp(0.9rem, 2.5vw, 1rem)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
                     <SvgIcon src={RESOURCE_ICONS[RESOURCE_TYPES.WOOD]} alt="Wood" size={16} isWhite={true} />
                     Wood: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.WOOD].toLocaleString()}
@@ -979,8 +1000,8 @@ const Game = () => {
 
               {/* Game Info */}
               <div>
-                <h3 style={{ marginBottom: '10px', color: '#FFD166' }}>Game Info:</h3>
-                <div style={{ fontSize: '14px' }}>
+                <h3 style={{ marginBottom: '10px', color: '#FFD166', fontSize: 'clamp(1rem, 3vw, 1.2rem)' }}>Game Info:</h3>
+                <div style={{ fontSize: 'clamp(0.9rem, 2.5vw, 1rem)' }}>
                   <div>🏗️ Total Tiles: {gameStats.totalTilesPlaced}</div>
                   <div>⏱️ Duration: {Math.floor(gameStats.gameDuration / 60000)}m {Math.floor((gameStats.gameDuration % 60000) / 1000)}s</div>
                   <div>🏆 Final Resources: {(resources[RESOURCE_TYPES.WOOD] + resources[RESOURCE_TYPES.STONE] + resources[RESOURCE_TYPES.METAL] + resources[RESOURCE_TYPES.GOLD]).toLocaleString()}</div>
@@ -989,20 +1010,31 @@ const Game = () => {
             </div>
           </div>
 
+          {/* Button */}
           <button
             onClick={resetGameState}
             style={{
-              fontSize: '20px',
+              fontSize: 'clamp(1rem, 3vw, 1.2rem)',
+              fontWeight: 'bold',
               padding: '15px 30px',
-              background: '#F4D35E',
-              color: '#333',
+              background: 'linear-gradient(45deg, #FFD700, #FFA500)',
+              color: '#1a1a2e',
               border: 'none',
-              borderRadius: '10px',
+              borderRadius: '30px',
               cursor: 'pointer',
-              fontWeight: 'bold'
+              boxShadow: '0 10px 25px rgba(255, 215, 0, 0.3)',
+              transition: 'all 0.3s ease'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.transform = 'translateY(-2px)';
+              e.target.style.boxShadow = '0 15px 35px rgba(255, 215, 0, 0.4)';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.transform = 'translateY(0)';
+              e.target.style.boxShadow = '0 10px 25px rgba(255, 215, 0, 0.3)';
             }}
           >
-            Build Another Empire
+            Build New Empire
           </button>
         </div>
       )}
