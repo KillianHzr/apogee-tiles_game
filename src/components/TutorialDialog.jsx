@@ -6,25 +6,126 @@ import { useGLTF, useAnimations } from '@react-three/drei';
 useGLTF.preload('/src/assets/models/characters/bananacat.glb');
 
 // Character component
-const BananaCat = ({ playAnimation, mouseX }) => {
+const BananaCat = ({ playAnimation, mouseX, currentDialogIndex }) => {
   const group = useRef();
   const { scene, animations } = useGLTF('/src/assets/models/characters/bananacat.glb');
   const { actions } = useAnimations(animations, group);
+  const [helloPlayCount, setHelloPlayCount] = useState(0);
 
+  // Play idle by default
   useEffect(() => {
-    if (actions && Object.keys(actions).length > 0) {
-      // Log all available animations
-      console.log('Available animations:', Object.keys(actions));
-
-      // Play the first available animation in loop
-      const firstAnimation = Object.values(actions)[0];
-      if (firstAnimation) {
-        firstAnimation.reset();
-        firstAnimation.setLoop(2); // LoopRepeat
-        firstAnimation.play();
-      }
+    if (actions && actions['bananaBones|idle']) {
+      actions['bananaBones|idle'].reset().setLoop(2).play();
     }
   }, [actions]);
+
+  // Handle animations based on dialog index
+  useEffect(() => {
+    if (!actions) return;
+
+    // Stop all animations first
+    Object.values(actions).forEach(action => action.stop());
+
+    switch(currentDialogIndex) {
+      case 0:
+        // Play hiiiii 2 times then idle
+        if (actions['bananaBones|hiiiiiiiii'] && actions['bananaBones|idle']) {
+          const helloAction = actions['bananaBones|hiiiiiiiii'];
+          const idleAction = actions['bananaBones|idle'];
+
+          helloAction.reset().setLoop(2, 2); // Loop 2 times
+          helloAction.clampWhenFinished = true;
+          helloAction.play();
+
+          // After hello finishes, play idle
+          const mixer = helloAction.getMixer();
+          const onFinished = () => {
+            idleAction.reset().setLoop(2).play();
+            mixer.removeEventListener('finished', onFinished);
+          };
+          mixer.addEventListener('finished', onFinished);
+        }
+        break;
+
+      case 1:
+        // Play lookAround once then idle
+        if (actions['bananaBones|lookAround'] && actions['bananaBones|idle']) {
+          const lookAction = actions['bananaBones|lookAround'];
+          const idleAction = actions['bananaBones|idle'];
+
+          lookAction.reset().setLoop(2, 1);
+          lookAction.clampWhenFinished = true;
+          lookAction.play();
+
+          const mixer = lookAction.getMixer();
+          const onFinished = () => {
+            idleAction.reset().setLoop(2).play();
+            mixer.removeEventListener('finished', onFinished);
+          };
+          mixer.addEventListener('finished', onFinished);
+        }
+        break;
+
+      case 2:
+        // Play walk in loop
+        if (actions['bananaBones|walk']) {
+          actions['bananaBones|walk'].reset().setLoop(2).play();
+        }
+        break;
+
+      case 3:
+        // Play lookAround once then idle
+        if (actions['bananaBones|lookAround'] && actions['bananaBones|idle']) {
+          const lookAction = actions['bananaBones|lookAround'];
+          const idleAction = actions['bananaBones|idle'];
+
+          lookAction.reset().setLoop(2, 1);
+          lookAction.clampWhenFinished = true;
+          lookAction.play();
+
+          const mixer = lookAction.getMixer();
+          const onFinished = () => {
+            idleAction.reset().setLoop(2).play();
+            mixer.removeEventListener('finished', onFinished);
+          };
+          mixer.addEventListener('finished', onFinished);
+        }
+        break;
+
+      case 4:
+        // Play hiiiii once then idle
+        if (actions['bananaBones|hiiiiiiiii'] && actions['bananaBones|idle']) {
+          const helloAction = actions['bananaBones|hiiiiiiiii'];
+          const idleAction = actions['bananaBones|idle'];
+
+          helloAction.reset().setLoop(2, 1);
+          helloAction.clampWhenFinished = true;
+          helloAction.play();
+
+          const mixer = helloAction.getMixer();
+          const onFinished = () => {
+            idleAction.reset().setLoop(2).play();
+            mixer.removeEventListener('finished', onFinished);
+          };
+          mixer.addEventListener('finished', onFinished);
+        }
+        break;
+
+      case 5:
+        // Play jump in loop
+        if (actions['bananaBones|jump']) {
+          actions['bananaBones|jump'].reset().setLoop(2).play();
+        }
+        break;
+
+      default:
+        // Idle by default
+        if (actions['bananaBones|idle']) {
+          actions['bananaBones|idle'].reset().setLoop(2).play();
+        }
+        break;
+    }
+  }, [currentDialogIndex, actions]);
 
   // Update rotation based on mouse position
   React.useEffect(() => {
@@ -178,7 +279,7 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
           >
             <ambientLight intensity={0.8} />
             <directionalLight position={[5, 5, 5]} intensity={1} />
-            <BananaCat playAnimation={playAnimation} mouseX={mouseX} />
+            <BananaCat playAnimation={playAnimation} mouseX={mouseX} currentDialogIndex={currentDialogIndex} />
           </Canvas>
 
           {/* Name label */}
