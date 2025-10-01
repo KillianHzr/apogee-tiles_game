@@ -145,16 +145,8 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
 
   const position = hexToWorldPosition(hex, 1.0); // Adjusted for touching hexagons
 
-  // Calculate Y position based on tile height
-  const getYPosition = () => {
-    if (!tile) return 0;
-
-    let height = 0.6;
-    // All tiles have the same height now
-    return height / 2; // Position at half height so bottom sits at ground level
-  };
-
-  const worldPosition = [position.x, getYPosition(), position.z];
+  // All tiles at ground level (Y=0)
+  const worldPosition = [position.x, 0, position.z];
 
   // Create hexagon geometry
   const hexGeometry = useMemo(() => {
@@ -173,11 +165,12 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
     if (!tile) return null;
 
     let height = 0.6;
-    // All tiles have the same height now
-
     const geometry = new THREE.CylinderGeometry(0.866, 0.866, height, 6);
     return geometry;
   }, [tile]);
+
+  // Fixed Y position for all 3D models
+  const modelYPosition = 0.8;
 
   // Get color for the tile
   const getColor = () => {
@@ -203,14 +196,14 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
 
   const opacity = tile ? 1 : (isHovered && canPlace ? 0.7 : getEmptyTileOpacity());
 
-  // Reset rotation when not falling
+  // Reset rotation and position when not falling
   React.useEffect(() => {
     if (groupRef.current && !isFalling) {
       groupRef.current.rotation.x = 0;
       groupRef.current.rotation.z = 0;
-      groupRef.current.position.y = 0;
+      groupRef.current.position.y = 0; // Reset to relative position (worldPosition handles absolute Y)
     }
-  }, [isFalling]);
+  }, [isFalling, tile]); // Also reset when tile changes (for new tiles after reset)
 
   // Handle hover and falling animations
   useFrame(() => {
@@ -231,7 +224,7 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* Invisible detection zone for better interaction */}
       <mesh
         geometry={detectionGeometry}
-        position={[0, tile ? 0 : -getYPosition(), 0]}
+        position={[0, 0, 0]}
         onClick={onClick}
         onPointerOver={() => onHover(true)}
         onPointerOut={() => onHover(false)}
@@ -241,7 +234,7 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for EMPTY tile type */}
       {tile && tile.type === TILE_TYPES.EMPTY && (
         <HexGrassModel
-          position={[0, 0.5, 0]}
+          position={[0, modelYPosition, 0]}
           scale={0.87}
           opacity={1}
         />
@@ -250,96 +243,96 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for CASTLE tile type */}
       {tile && tile.type === TILE_TYPES.CASTLE && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <BarracksModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <BarracksModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for HOUSE tile type */}
       {tile && tile.type === TILE_TYPES.HOUSE && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <HomeModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <HomeModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for VILLAGE tile type */}
       {tile && tile.type === TILE_TYPES.VILLAGE && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <ChurchModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <ChurchModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for CITY tile type */}
       {tile && tile.type === TILE_TYPES.CITY && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <MarketModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <MarketModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for EMPIRE tile type */}
       {tile && tile.type === TILE_TYPES.EMPIRE && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <CastleModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <CastleModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for WOOD_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.WOOD_PRODUCER && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <TreeModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} variant={tile.variant || 'large'} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <TreeModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} variant={tile.variant || 'large'} />
         </>
       )}
 
       {/* 3D Model for STONE_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.STONE_PRODUCER && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <MineModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <MineModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for METAL_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.METAL_PRODUCER && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <MineBlueModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <MineBlueModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for GOLD_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.GOLD_PRODUCER && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <MineYellowModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <MineYellowModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for PARK tile type */}
       {tile && tile.type === TILE_TYPES.PARK && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <LumbermillModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <LumbermillModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for QUARRY tile type */}
       {tile && tile.type === TILE_TYPES.QUARRY && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <ScaffoldingModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <ScaffoldingModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for FOUNDRY tile type */}
       {tile && tile.type === TILE_TYPES.FOUNDRY && (
         <>
-          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
-          <BlacksmithModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
+          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          <BlacksmithModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
@@ -378,7 +371,7 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* Outline for empty slots */}
       {!tile && (
         <mesh
-          position={[0, -getYPosition() + 0.01, 0]}
+          position={[0, 0.01, 0]}
           geometry={hexGeometry}
         >
           <meshBasicMaterial
@@ -394,7 +387,7 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {isHovered && (
         <mesh
           ref={outlineRef}
-          position={[0, tile ? 0.02 : -getYPosition() + 0.02, 0]}
+          position={[0, tile ? 0.02 : 0.02, 0]}
           geometry={hexGeometry}
         >
           <meshBasicMaterial
