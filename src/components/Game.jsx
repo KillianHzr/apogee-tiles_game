@@ -313,10 +313,14 @@ const Game = () => {
     };
   }, [tiles, gameState]);
 
+  // State for victory popup visibility
+  const [showVictoryPopup, setShowVictoryPopup] = useState(false);
+
   // Check for victory condition when Empire is placed
   useEffect(() => {
     if (tileCounts[TILE_TYPES.EMPIRE] > 0 && gameState === 'playing') {
       setGameState('victory');
+      setShowVictoryPopup(true);
 
       // Update final stats - count actual tiles placed on terrain, not purchased tiles
       setGameStats(prevStats => ({
@@ -327,13 +331,19 @@ const Game = () => {
 
       // Clear saved game state when victory is achieved
       clearGameState();
-      // Start falling animation after a short delay
+
+      // Hide popup after 3 seconds
       setTimeout(() => {
-        setGameState('ending');
-        startFallingAnimation();
-      }, 2000);
+        setShowVictoryPopup(false);
+      }, 3000);
     }
   }, [tileCounts, gameState]);
+
+  // Manual trigger for falling animation
+  const triggerFallingAnimation = () => {
+    setGameState('ending');
+    startFallingAnimation();
+  };
 
   // Check for cheat mode
   useEffect(() => {
@@ -770,7 +780,7 @@ const Game = () => {
         </div>
       )}
 
-      {gameState !== 'ending' && gameState !== 'ended' && !isResetting && (
+      {gameState !== 'ending' && gameState !== 'ended' && gameState !== 'victory' && !isResetting && (
         <TileCards
           selectedTileType={selectedTileType}
           setSelectedTileType={setSelectedTileType}
@@ -873,27 +883,75 @@ const Game = () => {
       )}
 
 
-      {/* Victory Message */}
-      {gameState === 'victory' && (
+      {/* Victory Popup (disappears after 3s) */}
+      {gameState === 'victory' && showVictoryPopup && (
         <div style={{
           position: 'absolute',
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          background: 'rgba(244, 211, 94, 0.95)',
-          color: '#333',
-          padding: '40px',
-          borderRadius: '20px',
-          fontSize: '32px',
-          fontWeight: 'bold',
+          background: 'rgba(40, 44, 52, 1)',
+          color: 'white',
+          padding: '20px 30px',
+          borderRadius: '8px',
+          border: '1px solid rgba(255, 255, 255, 0.3)',
+          zIndex: 10000,
           textAlign: 'center',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-          zIndex: 10000
+          maxWidth: '90vw'
         }}>
-          🎉 EMPIRE ACHIEVED! 🎉
-          <div style={{ fontSize: '18px', marginTop: '10px', fontWeight: 'normal' }}>
+          <h2 style={{
+            fontSize: 'clamp(1.5rem, 5vw, 2rem)',
+            fontWeight: 'bold',
+            margin: '0 0 10px 0'
+          }}>
+            🎉 EMPIRE ACHIEVED! 🎉
+          </h2>
+          <p style={{
+            fontSize: 'clamp(1rem, 3vw, 1.2rem)',
+            margin: '0'
+          }}>
             You have conquered the hexagonal world!
-          </div>
+          </p>
+        </div>
+      )}
+
+      {/* Watch the Fall Button - replaces tile cards */}
+      {gameState === 'victory' && !showVictoryPopup && (
+        <div style={{
+          position: 'absolute',
+          bottom: '20px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 200
+        }}>
+          <button
+            onClick={triggerFallingAnimation}
+            style={{
+              background: 'rgba(40, 44, 52, 1)',
+              color: 'white',
+              border: '1px solid rgba(255, 255, 255, 0.3)',
+              borderRadius: '8px',
+              padding: '12px 20px',
+              fontSize: 'clamp(14px, 3vw, 18px)',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              transition: 'all 0.3s ease',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px'
+            }}
+            onMouseEnter={(e) => {
+              e.target.style.background = '#ef4444';
+              e.target.style.border = '1px solid #ef4444';
+            }}
+            onMouseLeave={(e) => {
+              e.target.style.background = 'rgba(40, 44, 52, 1)';
+              e.target.style.border = '1px solid rgba(255, 255, 255, 0.3)';
+            }}
+          >
+            <span>💥</span>
+            <span>Watch the Fall of the Empire</span>
+          </button>
         </div>
       )}
 
@@ -905,93 +963,64 @@ const Game = () => {
           left: '0',
           width: '100vw',
           height: '100vh',
-          background: 'linear-gradient(135deg, #1a1a2e 0%, #3282b8 100%)',
+          background: 'rgba(0, 0, 0, 0.7)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          color: 'white',
           zIndex: 50000,
           overflow: 'auto',
           padding: '20px',
           boxSizing: 'border-box'
         }}>
 
-          {/* Empire Icon */}
-          <SvgIcon
-            src={TILE_ICONS[TILE_TYPES.EMPIRE]}
-            alt="Empire"
-            size={80}
-            isWhite={true}
-            style={{
-              marginBottom: '20px',
-              filter: 'drop-shadow(0 0 20px rgba(255, 215, 0, 0.8)) brightness(1.3)'
-            }}
-          />
-
-          {/* Title */}
-          <h1 style={{
-            fontSize: 'clamp(2rem, 6vw, 3.5rem)',
-            fontWeight: 'bold',
-            color: '#FFD700',
-            textAlign: 'center',
-            margin: '0 0 10px 0',
-            textShadow: '0 0 20px rgba(255, 215, 0, 0.5)'
-          }}>
-            EMPIRE ACHIEVED!
-          </h1>
-
-          <p style={{
-            fontSize: 'clamp(1rem, 3vw, 1.2rem)',
-            color: '#bbe1fa',
-            textAlign: 'center',
-            margin: '0 0 30px 0',
-            opacity: 0.9
-          }}>
-            Your hexagonal empire stands eternal
-          </p>
-
-          {/* Game Statistics */}
+          {/* Main Container */}
           <div style={{
-            background: 'rgba(255, 255, 255, 0.1)',
-            borderRadius: '15px',
+            background: 'rgba(40, 44, 52, 1)',
+            color: 'white',
+            borderRadius: '8px',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
             padding: '30px',
-            margin: '0 0 30px 0',
-            maxWidth: '600px',
-            width: '100%'
+            maxWidth: '800px',
+            width: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '25px'
           }}>
-            <div style={{
-              fontSize: 'clamp(1.5rem, 4vw, 2rem)',
+            {/* Title */}
+            <h1 style={{
+              fontSize: 'clamp(1.8rem, 5vw, 2.5rem)',
               fontWeight: 'bold',
-              marginBottom: '20px',
-              textAlign: 'center',
-              color: '#FFD700'
+              margin: '0',
+              textAlign: 'center'
             }}>
-              📊 Game Statistics
-            </div>
+              🎉 EMPIRE ACHIEVED! 🎉
+            </h1>
 
+            {/* Statistics */}
             <div style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-              gap: '20px'
+              gap: '20px',
+              width: '100%'
             }}>
               {/* Resources Generated */}
               <div>
-                <h3 style={{ marginBottom: '10px', color: '#FFD166', fontSize: 'clamp(1rem, 3vw, 1.2rem)' }}>Resources Generated:</h3>
-                <div style={{ fontSize: 'clamp(0.9rem, 2.5vw, 1rem)' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                <h3 style={{ marginBottom: '10px', fontSize: 'clamp(1rem, 2.5vw, 1.2rem)', fontWeight: 'bold' }}>Resources Generated:</h3>
+                <div style={{ fontSize: 'clamp(0.85rem, 2vw, 1rem)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                     <SvgIcon src={RESOURCE_ICONS[RESOURCE_TYPES.WOOD]} alt="Wood" size={16} isWhite={true} />
                     Wood: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.WOOD].toLocaleString()}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                     <SvgIcon src={RESOURCE_ICONS[RESOURCE_TYPES.STONE]} alt="Stone" size={16} isWhite={true} />
                     Stone: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.STONE].toLocaleString()}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                     <SvgIcon src={RESOURCE_ICONS[RESOURCE_TYPES.METAL]} alt="Metal" size={16} isWhite={true} />
                     Metal: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.METAL].toLocaleString()}
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                     <SvgIcon src={RESOURCE_ICONS[RESOURCE_TYPES.GOLD]} alt="Gold" size={16} isWhite={true} />
                     Gold: {gameStats.totalResourcesGenerated[RESOURCE_TYPES.GOLD].toLocaleString()}
                   </div>
@@ -1000,42 +1029,40 @@ const Game = () => {
 
               {/* Game Info */}
               <div>
-                <h3 style={{ marginBottom: '10px', color: '#FFD166', fontSize: 'clamp(1rem, 3vw, 1.2rem)' }}>Game Info:</h3>
-                <div style={{ fontSize: 'clamp(0.9rem, 2.5vw, 1rem)' }}>
-                  <div>🏗️ Total Tiles: {gameStats.totalTilesPlaced}</div>
-                  <div>⏱️ Duration: {Math.floor(gameStats.gameDuration / 60000)}m {Math.floor((gameStats.gameDuration % 60000) / 1000)}s</div>
-                  <div>🏆 Final Resources: {(resources[RESOURCE_TYPES.WOOD] + resources[RESOURCE_TYPES.STONE] + resources[RESOURCE_TYPES.METAL] + resources[RESOURCE_TYPES.GOLD]).toLocaleString()}</div>
+                <h3 style={{ marginBottom: '10px', fontSize: 'clamp(1rem, 2.5vw, 1.2rem)', fontWeight: 'bold' }}>Game Info:</h3>
+                <div style={{ fontSize: 'clamp(0.85rem, 2vw, 1rem)' }}>
+                  <div style={{ marginBottom: '6px' }}>🏗️ Total Tiles: {gameStats.totalTilesPlaced}</div>
+                  <div style={{ marginBottom: '6px' }}>⏱️ Duration: {Math.floor(gameStats.gameDuration / 60000)}m {Math.floor((gameStats.gameDuration % 60000) / 1000)}s</div>
+                  <div style={{ marginBottom: '6px' }}>🏆 Final Resources: {(resources[RESOURCE_TYPES.WOOD] + resources[RESOURCE_TYPES.STONE] + resources[RESOURCE_TYPES.METAL] + resources[RESOURCE_TYPES.GOLD]).toLocaleString()}</div>
                 </div>
               </div>
             </div>
-          </div>
 
-          {/* Button */}
-          <button
-            onClick={resetGameState}
-            style={{
-              fontSize: 'clamp(1rem, 3vw, 1.2rem)',
-              fontWeight: 'bold',
-              padding: '15px 30px',
-              background: 'linear-gradient(45deg, #FFD700, #FFA500)',
-              color: '#1a1a2e',
-              border: 'none',
-              borderRadius: '30px',
-              cursor: 'pointer',
-              boxShadow: '0 10px 25px rgba(255, 215, 0, 0.3)',
-              transition: 'all 0.3s ease'
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.transform = 'translateY(-2px)';
-              e.target.style.boxShadow = '0 15px 35px rgba(255, 215, 0, 0.4)';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.transform = 'translateY(0)';
-              e.target.style.boxShadow = '0 10px 25px rgba(255, 215, 0, 0.3)';
-            }}
-          >
-            Build New Empire
-          </button>
+            {/* Button */}
+            <button
+              onClick={resetGameState}
+              style={{
+                background: 'rgba(40, 44, 52, 1)',
+                color: 'white',
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+                padding: '10px 20px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: 'clamp(14px, 3vw, 16px)',
+                fontWeight: 'bold',
+                transition: 'all 0.3s ease',
+                alignSelf: 'center'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.background = 'rgba(255, 255, 255, 0.2)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.background = 'rgba(40, 44, 52, 1)';
+              }}
+            >
+              Build New Empire
+            </button>
+          </div>
         </div>
       )}
     </div>

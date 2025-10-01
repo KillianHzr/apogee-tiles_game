@@ -5,15 +5,35 @@ import * as THREE from 'three';
 import { hexToWorldPosition } from '../utils/hexUtils';
 import { TILE_COLORS, TILE_TYPES } from '../utils/gameConstants';
 
+// Preload all models at startup for better performance
+useGLTF.preload('/src/assets/models/tiles/base/hex_grass.gltf');
+useGLTF.preload('/src/assets/models/buildings/red/building_barracks_red.gltf');
+useGLTF.preload('/src/assets/models/buildings/red/building_home_A_red.gltf');
+useGLTF.preload('/src/assets/models/buildings/red/building_church_red.gltf');
+useGLTF.preload('/src/assets/models/buildings/red/building_market_red.gltf');
+useGLTF.preload('/src/assets/models/buildings/red/building_castle_red.gltf');
+useGLTF.preload('/src/assets/models/decoration/nature/trees_A_large.gltf');
+useGLTF.preload('/src/assets/models/decoration/nature/trees_A_medium.gltf');
+useGLTF.preload('/src/assets/models/decoration/nature/trees_A_small.gltf');
+useGLTF.preload('/src/assets/models/buildings/red/building_mine_red.gltf');
+useGLTF.preload('/src/assets/models/buildings/blue/building_mine_blue.gltf');
+useGLTF.preload('/src/assets/models/buildings/yellow/building_mine_yellow.gltf');
+useGLTF.preload('/src/assets/models/buildings/red/building_lumbermill_red.gltf');
+useGLTF.preload('/src/assets/models/buildings/neutral/building_scaffolding.gltf');
+useGLTF.preload('/src/assets/models/buildings/red/building_blacksmith_red.gltf');
+
 // Component for the 3D grass model
 const HexGrassModel = ({ position, scale = 1, opacity = 1 }) => {
   const { scene } = useGLTF('/src/assets/models/tiles/base/hex_grass.gltf');
   const modelRef = useRef();
 
+  // Clone only once and reuse the geometry/materials
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+
   return (
     <primitive
       ref={modelRef}
-      object={scene.clone()}
+      object={clonedScene}
       position={position}
       scale={[scale, scale, scale]}
       userData={{ opacity }}
@@ -24,12 +44,11 @@ const HexGrassModel = ({ position, scale = 1, opacity = 1 }) => {
 // Component for the 3D barracks model
 const BarracksModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/red/building_barracks_red.gltf');
-  const modelRef = useRef();
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
 
   return (
     <primitive
-      ref={modelRef}
-      object={scene.clone()}
+      object={clonedScene}
       position={position}
       scale={[scale, scale, scale]}
       rotation={[0, rotation, 0]}
@@ -40,65 +59,29 @@ const BarracksModel = ({ position, scale = 1, rotation = 0 }) => {
 // Component for the 3D home model
 const HomeModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/red/building_home_A_red.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D church model
 const ChurchModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/red/building_church_red.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D market model
 const MarketModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/red/building_market_red.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D castle model (for EMPIRE)
 const CastleModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/red/building_castle_red.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D tree models (for WOOD_PRODUCER)
@@ -108,120 +91,57 @@ const TreeModel = ({ position, scale = 1, rotation = 0, variant = 'large' }) => 
     : variant === 'medium'
     ? '/src/assets/models/decoration/nature/trees_A_medium.gltf'
     : '/src/assets/models/decoration/nature/trees_A_small.gltf';
-
   const { scene } = useGLTF(modelPath);
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D mine model (for STONE_PRODUCER)
 const MineModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/red/building_mine_red.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D blue mine model (for METAL_PRODUCER)
 const MineBlueModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/blue/building_mine_blue.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D yellow mine model (for GOLD_PRODUCER)
 const MineYellowModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/yellow/building_mine_yellow.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D lumbermill model (for PARK)
 const LumbermillModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/red/building_lumbermill_red.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D scaffolding model (for QUARRY)
 const ScaffoldingModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/neutral/building_scaffolding.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D blacksmith model (for FOUNDRY)
 const BlacksmithModel = ({ position, scale = 1, rotation = 0 }) => {
   const { scene } = useGLTF('/src/assets/models/buildings/red/building_blacksmith_red.gltf');
-  const modelRef = useRef();
-
-  return (
-    <primitive
-      ref={modelRef}
-      object={scene.clone()}
-      position={position}
-      scale={[scale, scale, scale]}
-      rotation={[0, rotation, 0]}
-    />
-  );
+  const clonedScene = useMemo(() => scene.clone(), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, canPlace, isFalling, currentTheme }) => {
   const meshRef = useRef();
   const outlineRef = useRef();
+  const groupRef = useRef();
 
   const position = hexToWorldPosition(hex, 1.0); // Adjusted for touching hexagons
 
@@ -285,31 +205,29 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
 
   // Reset rotation when not falling
   React.useEffect(() => {
-    if (meshRef.current && !isFalling) {
-      meshRef.current.rotation.x = 0;
-      meshRef.current.rotation.z = 0;
-      meshRef.current.position.y = 0;
+    if (groupRef.current && !isFalling) {
+      groupRef.current.rotation.x = 0;
+      groupRef.current.rotation.z = 0;
+      groupRef.current.position.y = 0;
     }
   }, [isFalling]);
 
   // Handle hover and falling animations
   useFrame(() => {
-    if (meshRef.current) {
-      if (isFalling) {
-        // Falling animation - accelerate downward
-        meshRef.current.position.y -= 0.2;
-        meshRef.current.rotation.x += 0.1;
-        meshRef.current.rotation.z += 0.05;
-      } else {
-        // Only animate hover for non-falling tiles
-        const targetY = isHovered && !tile ? 0.1 : 0;
-        meshRef.current.position.y = targetY;
-      }
+    if (isFalling && groupRef.current) {
+      // Falling animation - accelerate downward (apply to whole group)
+      groupRef.current.position.y -= 0.2;
+      groupRef.current.rotation.x += 0.1;
+      groupRef.current.rotation.z += 0.05;
+    } else if (meshRef.current && !tile) {
+      // Only animate hover for non-falling empty tiles
+      const targetY = isHovered ? 0.1 : 0;
+      meshRef.current.position.y = targetY;
     }
   });
 
   return (
-    <group position={worldPosition}>
+    <group ref={groupRef} position={worldPosition}>
       {/* Invisible detection zone for better interaction */}
       <mesh
         geometry={detectionGeometry}
@@ -332,217 +250,96 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for CASTLE tile type */}
       {tile && tile.type === TILE_TYPES.CASTLE && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Barracks building on top */}
-          <BarracksModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <BarracksModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for HOUSE tile type */}
       {tile && tile.type === TILE_TYPES.HOUSE && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Home building on top */}
-          <HomeModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <HomeModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for VILLAGE tile type */}
       {tile && tile.type === TILE_TYPES.VILLAGE && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Church building on top */}
-          <ChurchModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <ChurchModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for CITY tile type */}
       {tile && tile.type === TILE_TYPES.CITY && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Market building on top */}
-          <MarketModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <MarketModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for EMPIRE tile type */}
       {tile && tile.type === TILE_TYPES.EMPIRE && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Castle building on top */}
-          <CastleModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <CastleModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for WOOD_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.WOOD_PRODUCER && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Tree model on top */}
-          <TreeModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-            variant={tile.variant || 'large'}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <TreeModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} variant={tile.variant || 'large'} />
         </>
       )}
 
       {/* 3D Model for STONE_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.STONE_PRODUCER && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Mine building on top */}
-          <MineModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <MineModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for METAL_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.METAL_PRODUCER && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Blue mine building on top */}
-          <MineBlueModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <MineBlueModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for GOLD_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.GOLD_PRODUCER && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Yellow mine building on top */}
-          <MineYellowModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <MineYellowModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for PARK tile type */}
       {tile && tile.type === TILE_TYPES.PARK && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Lumbermill building on top */}
-          <LumbermillModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <LumbermillModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for QUARRY tile type */}
       {tile && tile.type === TILE_TYPES.QUARRY && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Scaffolding building on top */}
-          <ScaffoldingModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <ScaffoldingModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
       {/* 3D Model for FOUNDRY tile type */}
       {tile && tile.type === TILE_TYPES.FOUNDRY && (
         <>
-          {/* Base grass tile - same height as EMPTY */}
-          <HexGrassModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            opacity={1}
-          />
-          {/* Blacksmith building on top */}
-          <BlacksmithModel
-            position={[0, 0.5, 0]}
-            scale={0.87}
-            rotation={tile.rotation || 0}
-          />
+          <HexGrassModel position={[0, 0.5, 0]} scale={0.87} opacity={1} />
+          <BlacksmithModel position={[0, 0.5, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
 
