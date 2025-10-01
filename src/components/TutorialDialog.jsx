@@ -1,0 +1,270 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Canvas } from '@react-three/fiber';
+import { useGLTF, useAnimations } from '@react-three/drei';
+
+// Preload character model
+useGLTF.preload('/src/assets/models/characters/bananacat.glb');
+
+// Character component
+const BananaCat = ({ playAnimation, mouseX }) => {
+  const group = useRef();
+  const { scene, animations } = useGLTF('/src/assets/models/characters/bananacat.glb');
+  const { actions } = useAnimations(animations, group);
+
+  useEffect(() => {
+    if (actions && Object.keys(actions).length > 0) {
+      // Log all available animations
+      console.log('Available animations:', Object.keys(actions));
+
+      // Play the first available animation in loop
+      const firstAnimation = Object.values(actions)[0];
+      if (firstAnimation) {
+        firstAnimation.reset();
+        firstAnimation.setLoop(2); // LoopRepeat
+        firstAnimation.play();
+      }
+    }
+  }, [actions]);
+
+  // Update rotation based on mouse position
+  React.useEffect(() => {
+    if (group.current) {
+      group.current.rotation.y = mouseX * 0.5;
+    }
+  }, [mouseX]);
+
+  return (
+    <group ref={group} scale={0.6} position={[0, -0.5, 0]}>
+      <primitive object={scene} />
+    </group>
+  );
+};
+
+const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
+  const [currentDialogIndex, setCurrentDialogIndex] = useState(0);
+  const [displayedText, setDisplayedText] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [canAdvance, setCanAdvance] = useState(false);
+  const [playAnimation, setPlayAnimation] = useState(false);
+  const [mouseX, setMouseX] = useState(0);
+  const typingIntervalRef = useRef(null);
+
+  // Track mouse position
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      const x = (e.clientX / window.innerWidth) * 2 - 1;
+      setMouseX(x);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
+
+  const newGameDialogs = [
+    "Welcome to Hex Empire! I'm here to guide you.",
+    "Your goal is to build and expand your empire across the hexagonal grid.",
+    "Start by placing tiles adjacent to existing ones. Each tile costs resources.",
+    "Producers generate resources over time. Use them wisely!",
+    "Unlock special buildings by placing enough tiles. Aim for the Empire tile to win!",
+    "Good luck, ruler! Click to begin your journey."
+  ];
+
+  const welcomeBackDialogs = [
+    "Welcome back, ruler! Your empire awaits. Click to continue your journey."
+  ];
+
+  const dialogs = isWelcomeBack ? welcomeBackDialogs : newGameDialogs;
+
+  const currentDialog = dialogs[currentDialogIndex];
+
+  // Typewriter effect
+  useEffect(() => {
+    if (currentDialog) {
+      setDisplayedText('');
+      setIsTyping(true);
+      setCanAdvance(false);
+      setPlayAnimation(true); // Trigger animation at start of new dialog
+
+      let charIndex = 0;
+      typingIntervalRef.current = setInterval(() => {
+        if (charIndex < currentDialog.length) {
+          setDisplayedText(currentDialog.substring(0, charIndex + 1));
+          charIndex++;
+        } else {
+          clearInterval(typingIntervalRef.current);
+          setIsTyping(false);
+          setCanAdvance(true);
+          setPlayAnimation(false);
+        }
+      }, 30); // Speed of typing (30ms per character)
+
+      return () => {
+        if (typingIntervalRef.current) {
+          clearInterval(typingIntervalRef.current);
+        }
+      };
+    }
+  }, [currentDialogIndex, currentDialog]);
+
+  const handleClick = () => {
+    if (!canAdvance) return;
+
+    if (currentDialogIndex < dialogs.length - 1) {
+      setCurrentDialogIndex(currentDialogIndex + 1);
+    } else {
+      // Tutorial complete
+      onComplete();
+    }
+  };
+
+  return (
+    <div
+      onClick={handleClick}
+      style={{
+        position: 'fixed',
+        bottom: '40px',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: 'calc(100% - 40px)',
+        maxWidth: '700px',
+        zIndex: 1000,
+        cursor: canAdvance ? 'pointer' : 'default'
+      }}
+    >
+      <div style={{
+        position: 'relative',
+        background: 'rgba(40, 44, 52, 0.98)',
+        border: '2px solid rgba(255, 255, 255, 0.3)',
+        borderRadius: '15px',
+        padding: '25px 30px',
+        boxShadow: '0 10px 40px rgba(0, 0, 0, 0.5)',
+        backdropFilter: 'blur(10px)'
+      }}>
+        {/* Character 3D Model - Container with circle background */}
+        <div style={{
+          position: 'absolute',
+          top: '-80px',
+          left: '20px',
+          width: '120px',
+          height: '120px',
+          pointerEvents: 'none',
+          overflow: 'visible'
+        }}>
+          {/* Circle background */}
+          <div style={{
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: '120px',
+            height: '120px',
+            background: 'rgba(40, 44, 52, 0.95)',
+            border: '3px solid rgba(255, 255, 255, 0.3)',
+            borderRadius: '50%',
+            boxShadow: '0 5px 20px rgba(0, 0, 0, 0.5)',
+            zIndex: 0
+          }} />
+
+          {/* 3D Model container */}
+          <Canvas
+            camera={{ position: [0, 0, 1.2], fov: 50 }}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              width: '120px',
+              height: '120px',
+              zIndex: 1
+            }}
+          >
+            <ambientLight intensity={0.8} />
+            <directionalLight position={[5, 5, 5]} intensity={1} />
+            <BananaCat playAnimation={playAnimation} mouseX={mouseX} />
+          </Canvas>
+
+          {/* Name label */}
+          <div style={{
+            position: 'absolute',
+            bottom: '-35px',
+            left: '0',
+            width: '120px',
+            textAlign: 'center',
+            color: 'white',
+            fontSize: '14px',
+            fontWeight: 'bold',
+            textShadow: '0 2px 4px rgba(0, 0, 0, 0.5)'
+          }}>
+            Killian
+          </div>
+        </div>
+
+        {/* Dialog Text */}
+        <div style={{
+          color: 'white',
+          fontSize: 'clamp(0.95rem, 2.5vw, 1.1rem)',
+          lineHeight: '1.6',
+          minHeight: '80px',
+          paddingLeft: '140px',
+          position: 'relative'
+        }}>
+          <span>{displayedText}</span>
+          {isTyping && (
+            <span style={{
+              marginLeft: '2px',
+              animation: 'blink 1s infinite',
+              display: 'inline-block',
+              verticalAlign: 'baseline'
+            }}>▋</span>
+          )}
+        </div>
+
+        {/* Progress indicator */}
+        <div style={{
+          display: 'flex',
+          justifyContent: 'center',
+          gap: '6px',
+          marginTop: '15px',
+          paddingLeft: '140px'
+        }}>
+          {dialogs.map((_, index) => (
+            <div
+              key={index}
+              style={{
+                width: '8px',
+                height: '8px',
+                borderRadius: '50%',
+                background: index === currentDialogIndex
+                  ? 'rgba(255, 255, 255, 0.8)'
+                  : 'rgba(255, 255, 255, 0.2)',
+                transition: 'all 0.3s ease'
+              }}
+            />
+          ))}
+        </div>
+
+        {/* Click hint */}
+        {canAdvance && (
+          <div style={{
+            position: 'absolute',
+            bottom: '10px',
+            right: '20px',
+            color: 'rgba(255, 255, 255, 0.5)',
+            fontSize: '0.85rem',
+            fontStyle: 'italic'
+          }}>
+            Click to continue...
+          </div>
+        )}
+      </div>
+
+      {/* CSS for blinking cursor */}
+      <style>{`
+        @keyframes blink {
+          0%, 50% { opacity: 1; }
+          51%, 100% { opacity: 0; }
+        }
+      `}</style>
+    </div>
+  );
+};
+
+export default TutorialDialog;
