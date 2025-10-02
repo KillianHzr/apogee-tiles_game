@@ -46,25 +46,28 @@ export function calculateTileCost(tileType, currentCount) {
       return goldCosts;
 
     case TILE_TYPES.PARK:
-      // Cost increases with gold: 5, 10, 20, 35, 60...
+      // Cost increases with gold: 5, 8, 13, 21, 34, 54, 86, 137, 219, 350, 560, 896...
+      // Reduced multiplier to reach ~1000 at index 12
       const baseCost = 5;
-      const multiplier = Math.pow(1.7, index - 1);
+      const multiplier = Math.pow(1.6, index - 1);
       return {
         [RESOURCE_TYPES.GOLD]: Math.floor(baseCost * multiplier)
       };
 
     case TILE_TYPES.QUARRY:
-      // Cost increases with gold: 8, 14, 24, 40, 68...
+      // Cost increases with gold: 8, 13, 21, 34, 54, 86, 137, 219, 350, 560, 896, 1433...
+      // Reduced multiplier to reach ~1000 at index 12
       const baseCostStone = 8;
-      const multiplierStone = Math.pow(1.7, index - 1);
+      const multiplierStone = Math.pow(1.6, index - 1);
       return {
         [RESOURCE_TYPES.GOLD]: Math.floor(baseCostStone * multiplierStone)
       };
 
     case TILE_TYPES.FOUNDRY:
-      // Cost increases with gold: 12, 20, 34, 58, 98...
+      // Cost increases with gold: 12, 19, 30, 48, 77, 123, 197, 315, 504, 806, 1290...
+      // Reduced multiplier to reach ~1000 at index 12
       const baseCostMetal = 12;
-      const multiplierMetal = Math.pow(1.7, index - 1);
+      const multiplierMetal = Math.pow(1.6, index - 1);
       return {
         [RESOURCE_TYPES.GOLD]: Math.floor(baseCostMetal * multiplierMetal)
       };

@@ -186,6 +186,7 @@ const Game = () => {
   const [allStructuresUnlocked, setAllStructuresUnlocked] = useState(false);
   const [showCredits, setShowCredits] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [fps, setFps] = useState(0);
   const [currentTheme, setCurrentTheme] = useState(() => {
     // Detect user's system theme preference
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -356,6 +357,34 @@ const Game = () => {
   useEffect(() => {
     const hasCheatHash = window.location.hash === '#obemortel';
     setCheatMode(hasCheatHash);
+  }, []);
+
+  // FPS counter
+  useEffect(() => {
+    let lastTime = performance.now();
+    let frames = 0;
+    let fpsTimer = null;
+
+    const updateFps = () => {
+      const currentTime = performance.now();
+      frames++;
+
+      if (currentTime >= lastTime + 1000) {
+        setFps(Math.round((frames * 1000) / (currentTime - lastTime)));
+        frames = 0;
+        lastTime = currentTime;
+      }
+
+      fpsTimer = requestAnimationFrame(updateFps);
+    };
+
+    fpsTimer = requestAnimationFrame(updateFps);
+
+    return () => {
+      if (fpsTimer) {
+        cancelAnimationFrame(fpsTimer);
+      }
+    };
   }, []);
 
   // Auto-save game state when it changes (but not during victory/reset states)
@@ -653,9 +682,21 @@ const Game = () => {
         <Canvas
           camera={{ position: [0, 10, 10], fov: 60 }}
           style={{ background: `radial-gradient(circle, ${THEMES[currentTheme].center} 0%, ${THEMES[currentTheme].edges} 100%)` }}
+          shadows
         >
         <ambientLight intensity={0.6} />
-        <directionalLight position={[10, 10, 5]} intensity={1} />
+        <directionalLight
+          position={[5, 20, 5]}
+          intensity={1}
+          castShadow
+          shadow-mapSize={[2048, 2048]}
+          shadow-camera-left={-20}
+          shadow-camera-right={20}
+          shadow-camera-top={20}
+          shadow-camera-bottom={-20}
+          shadow-camera-near={0.5}
+          shadow-camera-far={50}
+        />
         <CameraController autoRotate={gameState === 'tutorial'} />
         <HexGrid
           tiles={tiles}
@@ -1009,7 +1050,7 @@ const Game = () => {
       {gameState === 'victory' && !showVictoryPopup && (
         <div style={{
           position: 'absolute',
-          bottom: '20px',
+          bottom: '50px',
           left: '50%',
           transform: 'translateX(-50%)',
           zIndex: 200
@@ -1039,7 +1080,6 @@ const Game = () => {
               e.target.style.border = '1px solid rgba(255, 255, 255, 0.3)';
             }}
           >
-            <span>💥</span>
             <span>Watch the Fall of the Empire</span>
           </button>
         </div>
@@ -1235,6 +1275,18 @@ const Game = () => {
           </div>
         </div>
       )}
+
+      {/* FPS counter */}
+      <div style={{
+        position: 'fixed',
+        top: '25px',
+        left: '25px',
+        color: 'rgba(255, 255, 255, 0.7)',
+        fontSize: '12px',
+        zIndex: 2000
+      }}>
+        {fps} FPS
+      </div>
 
       {/* Credits text */}
       <div style={{

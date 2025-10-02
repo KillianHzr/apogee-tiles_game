@@ -66,8 +66,8 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
           borderRadius: '16px',
           boxShadow: isHovered ? '0 20px 40px rgba(0, 0, 0, 0.4)' : '0 8px 16px rgba(0, 0, 0, 0.2)',
           cursor: unlocked && !atMaxCapacity ? 'pointer' : 'not-allowed',
-          border: isSelected ? '5px solid #FFD166' : `4px solid ${unlocked ? TILE_COLORS[tileType] : 'rgba(0, 0, 0, 0.1)'}`,
-          filter: unlocked ? 'none' : 'grayscale(70%) brightness(0.7)',
+          border: isSelected ? '5px solid #FFD166' : `4px solid ${(unlocked && !atMaxCapacity) ? TILE_COLORS[tileType] : 'rgba(0, 0, 0, 0.1)'}`,
+          filter: (unlocked && !atMaxCapacity) ? 'none' : 'grayscale(70%) brightness(0.7)',
           display: 'flex',
           flexDirection: 'column',
           overflow: uniformHeight ? 'hidden' : 'visible',
@@ -77,7 +77,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
         {/* Header with tile color */}
         <div style={{
           height: '50px',
-          background: `linear-gradient(135deg, ${unlocked ? TILE_COLORS[tileType] : '#666666'}, ${unlocked ? TILE_COLORS[tileType] + 'DD' : '#555555'})`,
+          background: `linear-gradient(135deg, ${(unlocked && !atMaxCapacity) ? TILE_COLORS[tileType] : '#666666'}, ${(unlocked && !atMaxCapacity) ? TILE_COLORS[tileType] + 'DD' : '#555555'})`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
