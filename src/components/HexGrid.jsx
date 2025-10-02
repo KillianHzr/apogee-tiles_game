@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import HexTile from './HexTile';
@@ -6,6 +6,7 @@ import { hexToWorldPosition, worldToHex, getHexNeighbors, hexKey, hexEquals } fr
 import { calculateTileCost, canAffordTile, deductResources } from '../utils/costCalculations';
 import { canPlaceTile } from '../utils/unlockConditions';
 import { TILE_TYPES, MAX_TILES_PER_TYPE, TILE_NAMES } from '../utils/gameConstants';
+import { calculateRoadData } from '../utils/roadUtils';
 
 const HexGrid = ({
   tiles,
@@ -26,6 +27,13 @@ const HexGrid = ({
 }) => {
   const { camera, raycaster, mouse } = useThree();
   const meshRef = useRef();
+  const [roadData, setRoadData] = useState(new Map());
+
+  // Recalculate road data immediately when tiles change
+  useEffect(() => {
+    const newRoadData = calculateRoadData(tiles);
+    setRoadData(newRoadData);
+  }, [tiles]);
 
   // Generate visible tiles (existing tiles + adjacent empty spaces)
   const getVisibleHexes = () => {
@@ -217,6 +225,7 @@ const HexGrid = ({
             canPlace={!tile && (tiles.size === 0 || getHexNeighbors(hex).some(neighbor => tiles.has(hexKey(neighbor))))}
             isFalling={fallingTiles.includes(key) || isResetting}
             currentTheme={currentTheme}
+            roadData={roadData.get(key)}
           />
         );
       })}

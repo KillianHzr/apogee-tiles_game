@@ -22,6 +22,21 @@ useGLTF.preload('/src/assets/models/buildings/red/building_lumbermill_red.gltf')
 useGLTF.preload('/src/assets/models/buildings/neutral/building_scaffolding.gltf');
 useGLTF.preload('/src/assets/models/buildings/red/building_blacksmith_red.gltf');
 
+// Preload road models
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_A.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_B.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_C.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_D.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_E.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_F.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_G.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_H.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_I.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_J.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_K.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_L.gltf');
+useGLTF.preload('/src/assets/models/tiles/roads/hex_road_M.gltf');
+
 // Component for the 3D grass model
 const HexGrassModel = ({ position, scale = 1, opacity = 1 }) => {
   const { scene } = useGLTF('/src/assets/models/tiles/base/hex_grass.gltf');
@@ -159,7 +174,15 @@ const BlacksmithModel = ({ position, scale = 1, rotation = 0 }) => {
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
-const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, canPlace, isFalling, currentTheme }) => {
+// Component for the 3D road models
+const RoadModel = ({ position, scale = 1, rotation = 0, model = 'M' }) => {
+  const modelPath = `/src/assets/models/tiles/roads/hex_road_${model}.gltf`;
+  const { scene } = useGLTF(modelPath);
+  const clonedScene = useMemo(() => enableShadows(scene), [scene]);
+  return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
+};
+
+const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, canPlace, isFalling, currentTheme, roadData }) => {
   const meshRef = useRef();
   const outlineRef = useRef();
   const groupRef = useRef();
@@ -254,17 +277,32 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
 
       {/* 3D Model for EMPTY tile type */}
       {tile && tile.type === TILE_TYPES.EMPTY && (
-        <HexGrassModel
-          position={[0, modelYPosition, 0]}
-          scale={0.87}
-          opacity={1}
-        />
+        <>
+          {roadData ? (
+            <RoadModel
+              position={[0, modelYPosition, 0]}
+              scale={0.87}
+              rotation={roadData.rotation}
+              model={roadData.model}
+            />
+          ) : (
+            <HexGrassModel
+              position={[0, modelYPosition, 0]}
+              scale={0.87}
+              opacity={1}
+            />
+          )}
+        </>
       )}
 
       {/* 3D Model for CASTLE tile type */}
       {tile && tile.type === TILE_TYPES.CASTLE && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <BarracksModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -272,7 +310,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for HOUSE tile type */}
       {tile && tile.type === TILE_TYPES.HOUSE && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <HomeModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -280,7 +322,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for VILLAGE tile type */}
       {tile && tile.type === TILE_TYPES.VILLAGE && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <ChurchModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -288,7 +334,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for CITY tile type */}
       {tile && tile.type === TILE_TYPES.CITY && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <MarketModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -296,7 +346,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for EMPIRE tile type */}
       {tile && tile.type === TILE_TYPES.EMPIRE && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <CastleModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -304,7 +358,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for WOOD_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.WOOD_PRODUCER && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <TreeModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} variant={tile.variant || 'large'} />
         </>
       )}
@@ -312,7 +370,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for STONE_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.STONE_PRODUCER && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <MineModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -320,7 +382,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for METAL_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.METAL_PRODUCER && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <MineBlueModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -328,7 +394,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for GOLD_PRODUCER tile type */}
       {tile && tile.type === TILE_TYPES.GOLD_PRODUCER && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <MineYellowModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -336,7 +406,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for PARK tile type */}
       {tile && tile.type === TILE_TYPES.PARK && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <LumbermillModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -344,7 +418,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for QUARRY tile type */}
       {tile && tile.type === TILE_TYPES.QUARRY && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <ScaffoldingModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
@@ -352,7 +430,11 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       {/* 3D Model for FOUNDRY tile type */}
       {tile && tile.type === TILE_TYPES.FOUNDRY && (
         <>
-          <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          {roadData ? (
+            <RoadModel position={[0, modelYPosition, 0]} scale={0.87} rotation={roadData.rotation} model={roadData.model} />
+          ) : (
+            <HexGrassModel position={[0, modelYPosition, 0]} scale={0.87} opacity={1} />
+          )}
           <BlacksmithModel position={[0, modelYPosition, 0]} scale={0.87} rotation={tile.rotation || 0} />
         </>
       )}
