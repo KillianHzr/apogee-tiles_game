@@ -192,6 +192,29 @@ export const calculateRoadNetwork = (tiles) => {
     }
   });
 
+  // Add connections between structures and adjacent LAND tiles that have roads
+  tilesWithRoads.forEach(({ key, tile }) => {
+    if (!roadTiles.has(key)) return; // Skip if this tile doesn't have roads yet
+
+    const neighbors = getHexNeighbors(tile.hex);
+    neighbors.forEach((neighbor, direction) => {
+      const neighborKey = hexKey(neighbor);
+      const neighborTile = tiles.get(neighborKey);
+
+      // Only connect if neighbor has roads AND is a LAND tile (EMPTY)
+      if (roadTiles.has(neighborKey) && neighborTile && neighborTile.type === TILE_TYPES.EMPTY) {
+        roadTiles.get(key).add(codeToModelDirection(direction));
+
+        // Add reverse connection
+        const neighborNeighbors = getHexNeighbors(neighborTile.hex);
+        const reverseDirection = neighborNeighbors.findIndex(n => hexKey(n) === key);
+        if (reverseDirection !== -1) {
+          roadTiles.get(neighborKey).add(codeToModelDirection(reverseDirection));
+        }
+      }
+    });
+  });
+
   return roadTiles;
 };
 
