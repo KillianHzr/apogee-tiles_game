@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { useRef as useThreeRef } from 'react';
+import * as THREE from 'three';
 import HexGrid from './HexGrid';
 import CharacterManager from './CharacterManager';
 import ResourceDisplay from './ResourceDisplay';
@@ -69,9 +70,128 @@ const clearGameState = () => {
 // Custom camera controller that prevents going below ground level
 const CameraController = ({ autoRotate = false }) => {
   const controlsRef = useThreeRef();
+  const keysPressed = useRef({});
+
+  // Track keyboard input
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      keysPressed.current[e.key.toLowerCase()] = true;
+    };
+
+    const handleKeyUp = (e) => {
+      keysPressed.current[e.key.toLowerCase()] = false;
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+    };
+  }, []);
 
   useFrame(() => {
     if (controlsRef.current) {
+      const keys = keysPressed.current;
+      const camera = controlsRef.current.object;
+      const target = controlsRef.current.target;
+
+      // Horizontal rotation with S and D (yaw - around target)
+      const rotationSpeed = 0.02;
+      if (keys['s']) {
+        // Rotate left
+        const offset = camera.position.clone().sub(target);
+        const angle = rotationSpeed;
+        const newX = offset.x * Math.cos(angle) - offset.z * Math.sin(angle);
+        const newZ = offset.x * Math.sin(angle) + offset.z * Math.cos(angle);
+        camera.position.set(target.x + newX, camera.position.y, target.z + newZ);
+      }
+      if (keys['d']) {
+        // Rotate right
+        const offset = camera.position.clone().sub(target);
+        const angle = -rotationSpeed;
+        const newX = offset.x * Math.cos(angle) - offset.z * Math.sin(angle);
+        const newZ = offset.x * Math.sin(angle) + offset.z * Math.cos(angle);
+        camera.position.set(target.x + newX, camera.position.y, target.z + newZ);
+      }
+
+      // Vertical rotation with W and X (pitch - up and down)
+      if (keys['w']) {
+        // Rotate up
+        const offset = camera.position.clone().sub(target);
+        const currentRadius = offset.length();
+        const currentPolarAngle = Math.acos(offset.y / currentRadius);
+        const currentAzimuthAngle = Math.atan2(offset.z, offset.x);
+
+        const newPolarAngle = Math.max(0.3, currentPolarAngle - rotationSpeed);
+
+        const newY = currentRadius * Math.cos(newPolarAngle);
+        const horizontalRadius = currentRadius * Math.sin(newPolarAngle);
+        const newX = horizontalRadius * Math.cos(currentAzimuthAngle);
+        const newZ = horizontalRadius * Math.sin(currentAzimuthAngle);
+
+        camera.position.set(target.x + newX, target.y + newY, target.z + newZ);
+      }
+      if (keys['x']) {
+        // Rotate down
+        const offset = camera.position.clone().sub(target);
+        const currentRadius = offset.length();
+        const currentPolarAngle = Math.acos(offset.y / currentRadius);
+        const currentAzimuthAngle = Math.atan2(offset.z, offset.x);
+
+        const newPolarAngle = Math.min(Math.PI / 2.2, currentPolarAngle + rotationSpeed);
+
+        const newY = currentRadius * Math.cos(newPolarAngle);
+        const horizontalRadius = currentRadius * Math.sin(newPolarAngle);
+        const newX = horizontalRadius * Math.cos(currentAzimuthAngle);
+        const newZ = horizontalRadius * Math.sin(currentAzimuthAngle);
+
+        camera.position.set(target.x + newX, target.y + newY, target.z + newZ);
+      }
+
+      // Pan movement with arrows only
+      const panSpeed = 0.2;
+      const forward = new THREE.Vector3();
+      const right = new THREE.Vector3();
+
+      // Calculate forward and right vectors (relative to camera)
+      camera.getWorldDirection(forward);
+      forward.y = 0;
+      forward.normalize();
+      right.crossVectors(forward, new THREE.Vector3(0, 1, 0));
+
+      // Forward/Backward
+      if (keys['arrowup']) {
+        target.add(forward.clone().multiplyScalar(panSpeed));
+        camera.position.add(forward.clone().multiplyScalar(panSpeed));
+      }
+      if (keys['arrowdown']) {
+        target.add(forward.clone().multiplyScalar(-panSpeed));
+        camera.position.add(forward.clone().multiplyScalar(-panSpeed));
+      }
+
+      // Left/Right (inversé)
+      if (keys['arrowleft']) {
+        target.add(right.clone().multiplyScalar(-panSpeed));
+        camera.position.add(right.clone().multiplyScalar(-panSpeed));
+      }
+      if (keys['arrowright']) {
+        target.add(right.clone().multiplyScalar(panSpeed));
+        camera.position.add(right.clone().multiplyScalar(panSpeed));
+      }
+
+      // Zoom with R (zoom in) and F (zoom out)
+      const zoomSpeed = 0.5;
+      if (keys['r']) {
+        const direction = target.clone().sub(camera.position).normalize();
+        camera.position.add(direction.multiplyScalar(zoomSpeed));
+      }
+      if (keys['f']) {
+        const direction = target.clone().sub(camera.position).normalize();
+        camera.position.add(direction.multiplyScalar(-zoomSpeed));
+      }
+
       // Ensure camera Y position is never below 0 (ground level)
       if (controlsRef.current.object.position.y < 0.5) {
         controlsRef.current.object.position.y = 0.5;
@@ -80,6 +200,24 @@ const CameraController = ({ autoRotate = false }) => {
       // Ensure target Y position is never below 0
       if (controlsRef.current.target.y < 0) {
         controlsRef.current.target.y = 0;
+      }
+
+      // Clamp target within radius
+      const targetDistance = Math.sqrt(target.x * target.x + target.z * target.z);
+      if (targetDistance > 15) {
+        const scale = 15 / targetDistance;
+        target.x *= scale;
+        target.z *= scale;
+      }
+
+      // Clamp zoom distance
+      const distance = camera.position.distanceTo(target);
+      if (distance < 5) {
+        const direction = camera.position.clone().sub(target).normalize();
+        camera.position.copy(target).add(direction.multiplyScalar(5));
+      } else if (distance > 50) {
+        const direction = camera.position.clone().sub(target).normalize();
+        camera.position.copy(target).add(direction.multiplyScalar(50));
       }
 
       controlsRef.current.update();
@@ -186,6 +324,7 @@ const Game = () => {
   const [cheatMode, setCheatMode] = useState(false);
   const [allStructuresUnlocked, setAllStructuresUnlocked] = useState(false);
   const [showCredits, setShowCredits] = useState(false);
+  const [showShortcuts, setShowShortcuts] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [fps, setFps] = useState(0);
   const [currentTheme, setCurrentTheme] = useState(() => {
@@ -1294,6 +1433,24 @@ const Game = () => {
         {fps} FPS
       </div>
 
+      {/* Shortcuts text */}
+      <div style={{
+        position: 'fixed',
+        bottom: '25px',
+        left: '25px',
+        color: 'rgba(255, 255, 255, 0.7)',
+        fontSize: '12px',
+        zIndex: 2000
+      }}>
+        <span
+          onClick={() => setShowShortcuts(true)}
+          style={{
+            textDecoration: 'underline',
+            cursor: 'pointer'
+          }}
+        >Shortcuts</span>
+      </div>
+
       {/* Credits text */}
       <div style={{
         position: 'fixed',
@@ -1366,6 +1523,138 @@ const Game = () => {
             </div>
             <button
               onClick={() => setShowCredits(false)}
+              style={{
+                background: 'rgba(255, 255, 255, 0.1)',
+                color: 'white',
+                border: '1px solid rgba(255, 255, 255, 0.3)',
+                padding: '10px 20px',
+                borderRadius: '8px',
+                cursor: 'pointer',
+                fontSize: '14px',
+                fontWeight: 'bold',
+                transition: 'all 0.3s ease'
+              }}
+              onMouseEnter={(e) => {
+                e.target.style.background = 'rgba(255, 255, 255, 0.2)';
+              }}
+              onMouseLeave={(e) => {
+                e.target.style.background = 'rgba(255, 255, 255, 0.1)';
+              }}
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Shortcuts popup */}
+      {showShortcuts && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          background: 'rgba(0, 0, 0, 0.8)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 3000
+        }}
+        onClick={() => setShowShortcuts(false)}
+        >
+          <div style={{
+            background: 'rgba(40, 44, 52, 1)',
+            color: 'white',
+            padding: '30px',
+            borderRadius: '15px',
+            border: '1px solid rgba(255, 255, 255, 0.2)',
+            maxWidth: '500px',
+            textAlign: 'center'
+          }}
+          onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{
+              fontSize: '24px',
+              marginBottom: '25px'
+            }}>
+              Keyboard Shortcuts
+            </div>
+            <div style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
+              gap: '30px',
+              marginBottom: '25px'
+            }}>
+              {/* Camera Rotation */}
+              <div>
+                <p style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 'bold', color: '#ffffff', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  Rotation
+                </p>
+                <div style={{ fontSize: '13px', color: '#cccccc', lineHeight: '2' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span><strong>S</strong></span>
+                    <span style={{ opacity: 0.8 }}>Left</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span><strong>D</strong></span>
+                    <span style={{ opacity: 0.8 }}>Right</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span><strong>W</strong></span>
+                    <span style={{ opacity: 0.8 }}>Up</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span><strong>X</strong></span>
+                    <span style={{ opacity: 0.8 }}>Down</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Camera Movement */}
+              <div>
+                <p style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 'bold', color: '#ffffff', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  Movement
+                </p>
+                <div style={{ fontSize: '13px', color: '#cccccc', lineHeight: '2' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span><strong>↑</strong></span>
+                    <span style={{ opacity: 0.8 }}>Forward</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span><strong>↓</strong></span>
+                    <span style={{ opacity: 0.8 }}>Backward</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span><strong>←</strong></span>
+                    <span style={{ opacity: 0.8 }}>Left</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span><strong>→</strong></span>
+                    <span style={{ opacity: 0.8 }}>Right</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Camera Zoom */}
+              <div>
+                <p style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 'bold', color: '#ffffff', textTransform: 'uppercase', letterSpacing: '1px' }}>
+                  Zoom
+                </p>
+                <div style={{ fontSize: '13px', color: '#cccccc', lineHeight: '2' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
+                    <span><strong>R</strong></span>
+                    <span style={{ opacity: 0.8 }}>In</span>
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                    <span><strong>F</strong></span>
+                    <span style={{ opacity: 0.8 }}>Out</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button
+              onClick={() => setShowShortcuts(false)}
               style={{
                 background: 'rgba(255, 255, 255, 0.1)',
                 color: 'white',
