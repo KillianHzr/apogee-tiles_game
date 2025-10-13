@@ -3,11 +3,11 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import { useRef as useThreeRef } from 'react';
 import HexGrid from './HexGrid';
+import CharacterManager from './CharacterManager';
 import ResourceDisplay from './ResourceDisplay';
 import TileCards from './TileCards';
 import StartScreen from './StartScreen';
 import TutorialDialog from './TutorialDialog';
-import AnimationDebugger from './AnimationDebugger';
 import { TILE_TYPES, RESOURCE_TYPES, PRODUCTION_INTERVAL, MAX_TILES_PER_TYPE, TILE_COLORS } from '../utils/gameConstants';
 import { RESOURCE_ICONS, TILE_ICONS, SvgIcon } from '../assets/icons/index.jsx';
 import dayIcon from '../assets/icons/day.svg?url';
@@ -716,6 +716,11 @@ const Game = () => {
           allStructuresUnlocked={allStructuresUnlocked}
           currentTheme={currentTheme}
         />
+        <CharacterManager
+          tiles={tiles}
+          fallingTiles={fallingTiles}
+          isResetting={isResetting}
+        />
         </Canvas>
       </div>
 
@@ -1384,9 +1389,6 @@ const Game = () => {
           </div>
         </div>
       )}
-
-      {/* Animation Debugger */}
-      <AnimationDebugger />
     </div>
   );
 };

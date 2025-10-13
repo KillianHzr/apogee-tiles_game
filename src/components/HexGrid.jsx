@@ -218,6 +218,23 @@ const HexGrid = ({
         const tile = tiles.get(key);
         const isHovered = hoveredHex && hexEquals(hex, hoveredHex);
 
+        // Check if this tile or any of its neighbors are falling (for empty tiles)
+        let isTileFalling = fallingTiles.includes(key) || isResetting;
+
+        // If it's an empty tile, check if any neighbor is falling
+        if (!tile && (fallingTiles.length > 0 || isResetting)) {
+          const neighbors = getHexNeighbors(hex);
+          const hasFilledNeighbor = neighbors.some(neighbor => {
+            const neighborKey = hexKey(neighbor);
+            return tiles.has(neighborKey) && (fallingTiles.includes(neighborKey) || isResetting);
+          });
+
+          // If any filled neighbor is falling, this empty tile should fall too
+          if (hasFilledNeighbor) {
+            isTileFalling = true;
+          }
+        }
+
         return (
           <HexTile
             key={key}
@@ -228,7 +245,7 @@ const HexGrid = ({
             onHover={(isHovering) => handleHexHover(hex, isHovering)}
             selectedTileType={selectedTileType}
             canPlace={!tile && (tiles.size === 0 || getHexNeighbors(hex).some(neighbor => tiles.has(hexKey(neighbor))))}
-            isFalling={fallingTiles.includes(key) || isResetting}
+            isFalling={isTileFalling}
             currentTheme={currentTheme}
             roadData={roadData.get(key)}
             isNewlyPlaced={justPlacedTile === key}
