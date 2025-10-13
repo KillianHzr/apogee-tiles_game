@@ -28,6 +28,7 @@ const HexGrid = ({
   const { camera, raycaster, mouse } = useThree();
   const meshRef = useRef();
   const [roadData, setRoadData] = useState(new Map());
+  const [justPlacedTile, setJustPlacedTile] = useState(null); // Track newly placed tile
 
   // Recalculate road data immediately when tiles change
   useEffect(() => {
@@ -186,6 +187,10 @@ const HexGrid = ({
     setResources(newResources);
     setTileCounts(newTileCounts);
 
+    // Mark as just placed for animation
+    setJustPlacedTile(key);
+    setTimeout(() => setJustPlacedTile(null), 300);
+
     // Success notification
     showNotification(`${TILE_NAMES[selectedTileType]} placé avec succès!`, 'success');
   };
@@ -226,6 +231,7 @@ const HexGrid = ({
             isFalling={fallingTiles.includes(key) || isResetting}
             currentTheme={currentTheme}
             roadData={roadData.get(key)}
+            isNewlyPlaced={justPlacedTile === key}
           />
         );
       })}

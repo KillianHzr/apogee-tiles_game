@@ -182,15 +182,25 @@ const RoadModel = ({ position, scale = 1, rotation = 0, model = 'M' }) => {
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
-const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, canPlace, isFalling, currentTheme, roadData }) => {
+const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, canPlace, isFalling, currentTheme, roadData, isNewlyPlaced }) => {
   const meshRef = useRef();
   const outlineRef = useRef();
   const groupRef = useRef();
+  const popScaleRef = useRef(1); // For pop animation
+  const isAnimatingRef = useRef(false); // Track if animation is running
 
   const position = hexToWorldPosition(hex, 1.0); // Adjusted for touching hexagons
 
   // All tiles at ground level (Y=0)
   const worldPosition = [position.x, 0, position.z];
+
+  // Pop animation when a new tile is placed
+  React.useEffect(() => {
+    if (isNewlyPlaced && !isFalling) {
+      popScaleRef.current = 0.1;
+      isAnimatingRef.current = true;
+    }
+  }, [isNewlyPlaced, isFalling]);
 
   // Create hexagon geometry
   const hexGeometry = useMemo(() => {
@@ -249,7 +259,7 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
     }
   }, [isFalling, tile]); // Also reset when tile changes (for new tiles after reset)
 
-  // Handle hover and falling animations
+  // Handle hover, falling, and pop animations
   useFrame(() => {
     if (isFalling && groupRef.current) {
       // Falling animation - accelerate downward (apply to whole group)
@@ -260,6 +270,28 @@ const HexTile = ({ hex, tile, isHovered, onClick, onHover, selectedTileType, can
       // Only animate hover for non-falling empty tiles
       const targetY = isHovered ? 0.1 : 0;
       meshRef.current.position.y = targetY;
+    }
+
+    // Pop animation for newly placed tiles - only run if animating
+    if (isAnimatingRef.current && tile && groupRef.current) {
+      popScaleRef.current += 0.08;
+
+      // Bounce effect: overshoot to 1.1 then settle back to 1
+      let scale;
+      if (popScaleRef.current < 1.1) {
+        scale = popScaleRef.current;
+      } else if (popScaleRef.current < 1.4) {
+        // Bounce back from 1.1 to 1.0
+        const progress = (popScaleRef.current - 1.1) / 0.3;
+        scale = 1.1 - (progress * 0.1);
+      } else {
+        // Animation complete
+        scale = 1;
+        isAnimatingRef.current = false;
+        popScaleRef.current = 1;
+      }
+
+      groupRef.current.scale.set(scale, scale, scale);
     }
   });
 
