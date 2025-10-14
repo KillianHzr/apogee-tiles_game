@@ -34,6 +34,15 @@ const CharacterManager = ({ tiles, fallingTiles, isResetting }) => {
       return;
     }
 
+    // Clean up spawn times for tiles that no longer exist
+    const currentTileKeys = new Set(Array.from(tiles.keys()));
+    const spawnTimeKeys = Array.from(spawnTimesRef.current.keys());
+    spawnTimeKeys.forEach(key => {
+      if (!currentTileKeys.has(key)) {
+        spawnTimesRef.current.delete(key);
+      }
+    });
+
     // Calculate road network
     const roadNetwork = calculateRoadNetwork(tiles);
     roadNetworkRef.current = roadNetwork;
@@ -73,8 +82,10 @@ const CharacterManager = ({ tiles, fallingTiles, isResetting }) => {
     // Function to update characters (add new ones without resetting existing)
     const updateCharacters = () => {
       setCharacters(prevCharacters => {
-        const existingCharacterKeys = new Set(prevCharacters.map(c => c.id));
-        const newCharacters = [...prevCharacters];
+        // Filter out characters whose tiles no longer exist
+        const validCharacters = prevCharacters.filter(char => tiles.has(char.id));
+        const existingCharacterKeys = new Set(validCharacters.map(c => c.id));
+        const newCharacters = [...validCharacters];
         const currentTime = Date.now();
 
         tiles.forEach((tile, key) => {

@@ -1,5 +1,29 @@
+@font-face {
+  font-family: 'Calder LC';
+  src: url('/src/assets/fonts/Calder-LC.woff2') format('woff2'),
+       url('/src/assets/fonts/Calder-LC.woff') format('woff'),
+       url('/src/assets/fonts/Calder-LC.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Alpino Black';
+  src: url('/src/assets/fonts/Alpino-Black.woff2') format('woff2'),
+       url('/src/assets/fonts/Alpino-Black.woff') format('woff'),
+       url('/src/assets/fonts/Alpino-Black.ttf') format('truetype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+* {
+  font-family: 'Calder LC', system-ui, Avenir, Helvetica, Arial, sans-serif;
+}
+
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: 'Calder LC', system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
   font-weight: 400;
 
@@ -11,6 +35,12 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Use Alpino Black for headings and important titles */
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Alpino Black', 'Calder LC', sans-serif;
+  text-transform: uppercase;
 }
 
 a {

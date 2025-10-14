@@ -94,7 +94,8 @@ const StartScreen = ({ onNewGame, onLoadGame, hasSavedGame }) => {
             fontWeight: 'bold',
             margin: '0 0 10px 0',
             letterSpacing: '2px',
-            textTransform: 'uppercase'
+            textTransform: 'uppercase',
+            fontFamily: 'Alpino Black, Calder LC, sans-serif'
           }}>
             Hex Empire
           </h1>

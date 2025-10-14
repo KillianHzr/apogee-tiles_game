@@ -1028,7 +1028,9 @@ const Game = () => {
           }}>
             <div style={{
               fontSize: '24px',
-              marginBottom: '15px'
+              marginBottom: '15px',
+              fontFamily: 'Alpino Black, Calder LC, sans-serif',
+              textTransform: 'uppercase'
             }}>
               Confirm
             </div>
@@ -1226,7 +1228,9 @@ const Game = () => {
           <h2 style={{
             fontSize: 'clamp(1.5rem, 5vw, 2rem)',
             fontWeight: 'bold',
-            margin: '0 0 10px 0'
+            margin: '0 0 10px 0',
+            fontFamily: 'Alpino Black, Calder LC, sans-serif',
+            textTransform: 'uppercase'
           }}>
             EMPIRE ACHIEVED!
           </h2>
@@ -1342,7 +1346,8 @@ const Game = () => {
                 fontWeight: 'bold',
                 margin: '0 0 10px 0',
                 letterSpacing: '2px',
-                textTransform: 'uppercase'
+                textTransform: 'uppercase',
+                fontFamily: 'Alpino Black, Calder LC, sans-serif'
               }}>
                 Empire Achieved
               </h1>
@@ -1546,7 +1551,9 @@ const Game = () => {
           >
             <div style={{
               fontSize: '24px',
-              marginBottom: '20px'
+              marginBottom: '20px',
+              fontFamily: 'Alpino Black, Calder LC, sans-serif',
+              textTransform: 'uppercase'
             }}>
               Credits
             </div>
@@ -1624,7 +1631,9 @@ const Game = () => {
           >
             <div style={{
               fontSize: '24px',
-              marginBottom: '25px'
+              marginBottom: '25px',
+              fontFamily: 'Alpino Black, Calder LC, sans-serif',
+              textTransform: 'uppercase'
             }}>
               Keyboard Shortcuts
             </div>

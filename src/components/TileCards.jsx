@@ -1,12 +1,42 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { TILE_TYPES, TILE_COLORS, TILE_NAMES, TILE_DESCRIPTIONS, MAX_TILES_PER_TYPE, RESOURCE_TYPES } from '../utils/gameConstants';
+import React, { useState } from 'react';
+import { TILE_TYPES, TILE_NAMES, MAX_TILES_PER_TYPE } from '../utils/gameConstants';
 import { calculateTileCost } from '../utils/costCalculations';
 import { isUnlocked, calculateStructureRequirement } from '../utils/unlockConditions';
-import { RESOURCE_ICONS, TILE_ICONS, SvgIcon } from '../assets/icons/index.jsx';
+import { SvgIcon } from '../assets/icons/index.jsx';
+import houseIcon from '../assets/icons/house.svg';
+import churchIcon from '../assets/icons/church.svg';
+import cityIcon from '../assets/icons/city.svg';
+import castleIcon from '../assets/icons/castle.svg';
+import empireIcon from '../assets/icons/empire.svg';
 
-const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, uniformHeight, onHeightMeasured, allStructuresUnlocked }) => {
+// Card image mapping
+const CARD_IMAGES = {
+  [TILE_TYPES.EMPTY]: '/src/assets/cards/LAND.png',
+  [TILE_TYPES.WOOD_PRODUCER]: '/src/assets/cards/FOREST_WOOD.png',
+  [TILE_TYPES.STONE_PRODUCER]: '/src/assets/cards/MINE_STONE.png',
+  [TILE_TYPES.METAL_PRODUCER]: '/src/assets/cards/MINE_METAL.png',
+  [TILE_TYPES.GOLD_PRODUCER]: '/src/assets/cards/MINE_GOLD.png',
+  [TILE_TYPES.PARK]: '/src/assets/cards/SAWMILL_WOOD.png',
+  [TILE_TYPES.QUARRY]: '/src/assets/cards/QUARRY_STONE.png',
+  [TILE_TYPES.FOUNDRY]: '/src/assets/cards/FORGE.png',
+  [TILE_TYPES.HOUSE]: '/src/assets/cards/HOUSE.png',
+  [TILE_TYPES.VILLAGE]: '/src/assets/cards/CHURCH.png',
+  [TILE_TYPES.CITY]: '/src/assets/cards/MARKET.png',
+  [TILE_TYPES.CASTLE]: '/src/assets/cards/CASTLE.png',
+  [TILE_TYPES.EMPIRE]: '/src/assets/cards/EMPIRE.png'
+};
+
+// Structure icon mapping
+const STRUCTURE_ICONS = {
+  [TILE_TYPES.HOUSE]: houseIcon,
+  [TILE_TYPES.VILLAGE]: churchIcon,
+  [TILE_TYPES.CITY]: cityIcon,
+  [TILE_TYPES.CASTLE]: castleIcon,
+  [TILE_TYPES.EMPIRE]: empireIcon
+};
+
+const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, allStructuresUnlocked }) => {
   const [isHovered, setIsHovered] = useState(false);
-  const cardRef = useRef(null);
 
   const currentCount = tileCounts[tileType] || 0;
   const maxCount = MAX_TILES_PER_TYPE[tileType];
@@ -14,39 +44,60 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
   const unlocked = isUnlocked(tileType, resources, tileCounts, allStructuresUnlocked);
   const atMaxCapacity = currentCount >= maxCount;
 
-  const resourceIcons = RESOURCE_ICONS;
+  // Get all possible resource types for this tile (including future ones at 0)
+  const getAllPossibleCosts = (tileType) => {
+    const currentCost = calculateTileCost(tileType, currentCount);
+    const futureCost = calculateTileCost(tileType, currentCount + 1);
+    const allResources = { ...currentCost };
+
+    // Add future resources with 0 if not in current cost
+    Object.keys(futureCost).forEach(resourceType => {
+      if (!(resourceType in allResources)) {
+        allResources[resourceType] = 0;
+      }
+    });
+
+    return allResources;
+  };
+
+  const displayCost = getAllPossibleCosts(tileType);
 
   // Get structure requirement if applicable
-  const structureReq = calculateStructureRequirement(tileType, currentCount);
+  let structureReq = calculateStructureRequirement(tileType, currentCount);
+
+  // Special case for EMPIRE - always needs 5 castles
+  if (tileType === TILE_TYPES.EMPIRE && !structureReq) {
+    structureReq = { type: TILE_TYPES.CASTLE, count: 5 };
+  }
+
+  // Check if card can be placed
+  const canAfford = Object.entries(cost).every(([resourceType, amount]) => resources[resourceType] >= amount);
+  const hasRequirements = !structureReq || allStructuresUnlocked || (tileCounts[structureReq.type] >= structureReq.count);
+  const canPlace = unlocked && !atMaxCapacity && canAfford && hasRequirements;
+
+  // Check if this is a completed structure
+  const isStructure = [TILE_TYPES.HOUSE, TILE_TYPES.VILLAGE, TILE_TYPES.CITY, TILE_TYPES.CASTLE, TILE_TYPES.EMPIRE].includes(tileType);
+  const isCompleted = isStructure && atMaxCapacity;
 
   const cardWidth = 'clamp(120px, 12vw, 140px)';
-
-  // Measure card height only when it mounts
-  useEffect(() => {
-    if (cardRef.current && onHeightMeasured) {
-      const height = cardRef.current.scrollHeight;
-      onHeightMeasured(tileType, height);
-    }
-  }, [tileType, onHeightMeasured]);
-
-  const getTileIcon = () => {
-    return TILE_ICONS[tileType] || TILE_ICONS[TILE_TYPES.EMPTY];
-  };
 
   return (
     <div
       style={{
         width: cardWidth,
-        height: uniformHeight || 'auto',
         position: 'relative',
-        minHeight: uniformHeight ? uniformHeight : 'auto'
+        cursor: canPlace ? 'pointer' : 'not-allowed',
+        transform: isHovered ? 'scale(1.2)' : 'scale(1)',
+        transformOrigin: 'bottom center',
+        transition: 'transform 0.2s ease-out',
+        zIndex: isHovered ? 1000 : 1
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       onTouchStart={() => setIsHovered(true)}
       onTouchEnd={() => setTimeout(() => setIsHovered(false), 2000)}
       onClick={() => {
-        if (unlocked && !atMaxCapacity) {
+        if (canPlace) {
           // If already selected, deselect it
           if (isSelected) {
             onClick(null);
@@ -56,157 +107,114 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, unifor
         }
       }}
     >
-      {/* Card */}
-      <div
-        ref={cardRef}
+      {/* Card Image */}
+      <img
+        src={CARD_IMAGES[tileType]}
+        alt={TILE_NAMES[tileType]}
         style={{
           width: '100%',
-          height: uniformHeight || 'auto',
-          background: 'white',
-          borderRadius: '16px',
-          boxShadow: isHovered ? '0 20px 40px rgba(0, 0, 0, 0.4)' : '0 8px 16px rgba(0, 0, 0, 0.2)',
-          cursor: unlocked && !atMaxCapacity ? 'pointer' : 'not-allowed',
-          border: isSelected ? '5px solid #FFD166' : `4px solid ${(unlocked && !atMaxCapacity) ? TILE_COLORS[tileType] : 'rgba(0, 0, 0, 0.1)'}`,
-          filter: (unlocked && !atMaxCapacity) ? 'none' : 'grayscale(70%) brightness(0.7)',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: uniformHeight ? 'hidden' : 'visible',
+          height: 'auto',
+          display: 'block',
+          borderRadius: '12px',
+          border: isSelected ? '4px solid #FFD166' : '4px solid transparent',
+          filter: isCompleted
+            ? 'sepia(100%) saturate(200%) hue-rotate(80deg) brightness(0.6)'
+            : (canPlace ? 'none' : 'grayscale(100%) brightness(0.6)'),
           transition: 'all 0.3s ease-out'
         }}
-      >
-        {/* Header with tile color */}
+      />
+
+      {/* Structure Requirement */}
+      {structureReq && !allStructuresUnlocked && (
         <div style={{
-          height: '50px',
-          background: `linear-gradient(135deg, ${(unlocked && !atMaxCapacity) ? TILE_COLORS[tileType] : '#666666'}, ${(unlocked && !atMaxCapacity) ? TILE_COLORS[tileType] + 'DD' : '#555555'})`,
+          position: 'absolute',
+          bottom: tileType === TILE_TYPES.EMPIRE ? '50px' : '60px',
+          left: '4px',
+          width: '100%',
+          textAlign: 'center',
           display: 'flex',
-          alignItems: 'center',
           justifyContent: 'center',
-          color: 'white',
-          fontSize: '24px',
+          gap: '6px',
+          color: '#ffffff',
+          fontSize: '15px',
           fontWeight: 'bold'
         }}>
-          <SvgIcon
-            src={getTileIcon()}
-            alt={TILE_NAMES[tileType]}
-            size={24}
-            isWhite={!unlocked}
+          <span>Needs {structureReq.count}</span>
+          <img
+            src={STRUCTURE_ICONS[structureReq.type]}
+            alt={TILE_NAMES[structureReq.type]}
+            style={{
+              width: 'auto',
+              height: 'auto',
+              maxWidth: '20px',
+              maxHeight: '20px',
+              filter: 'drop-shadow(1px 1px 2px rgba(0, 0, 0, 0.8))'
+            }}
           />
         </div>
+      )}
 
-        {/* Content */}
-        <div style={{
-          flex: 1,
-          padding: '12px',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between'
-        }}>
-          {/* Title */}
-          <div style={{
-            fontSize: 'clamp(12px, 2vw, 14px)',
-            fontWeight: 'bold',
-            color: '#333',
-            textAlign: 'center',
-            marginBottom: '8px',
-            lineHeight: '1.2'
-          }}>
-            {TILE_NAMES[tileType]}
-          </div>
+      {/* Resource Costs */}
+      {Object.keys(displayCost).length > 0 && (() => {
+        const costEntries = Object.entries(displayCost);
+        const leftResources = costEntries.slice(0, 2); // First 2 resources on left
+        const rightResources = costEntries.slice(2, 4); // Next 2 resources on right
 
-          {/* Count */}
-          <div style={{
-            fontSize: 'clamp(10px, 1.8vw, 12px)',
-            color: '#666',
-            textAlign: 'center',
-            marginBottom: '8px'
-          }}>
-            {maxCount === Infinity ? `Count: ${currentCount || 0}` : `${currentCount || 0}/${maxCount}`}
-          </div>
-
-          {/* Always visible content */}
-          <div style={{
-            fontSize: '11px',
-            color: '#444',
-            lineHeight: '1.3'
-          }}>
-            {/* Description */}
-            <div style={{ marginBottom: '8px', fontSize: '10px' }}>
-              {TILE_DESCRIPTIONS[tileType]}
+        return (
+          <>
+            {/* Left side resources */}
+            <div style={{
+              position: 'absolute',
+              bottom: '20px',
+              left: '30px',
+              display: 'flex',
+              flexDirection: 'column-reverse',
+              gap: '2px',
+              alignItems: 'flex-start'
+            }}>
+              {leftResources.map(([resourceType, amount]) => (
+                <div key={resourceType} style={{
+                  color: '#ffffff',
+                  fontSize: '10px',
+                  fontWeight: 'bold',
+                  lineHeight: '13px'
+                }}>
+                  {amount || 0}
+                </div>
+              ))}
             </div>
 
-            {/* Structure Requirements */}
-            {structureReq && !allStructuresUnlocked && (
-              <div style={{ marginBottom: '8px' }}>
-                <div style={{ fontWeight: 'bold', marginBottom: '3px', fontSize: '10px' }}>Requires:</div>
-                <div style={{
-                  color: tileCounts[structureReq.type] >= structureReq.count ? '#22c55e' : '#ef4444',
-                  fontSize: '10px'
-                }}>
-                  {structureReq.count} {TILE_NAMES[structureReq.type]}
-                </div>
+            {/* Right side resources (only if 3 or 4 resources) */}
+            {rightResources.length > 0 && (
+              <div style={{
+                position: 'absolute',
+                bottom: '20px',
+                right: '22px',
+                display: 'flex',
+                flexDirection: 'column-reverse',
+                gap: '2px',
+                alignItems: 'flex-end'
+              }}>
+                {rightResources.map(([resourceType, amount]) => (
+                  <div key={resourceType} style={{
+                    color: '#ffffff',
+                    fontSize: '10px',
+                    fontWeight: 'bold',
+                    lineHeight: '13px'
+                  }}>
+                    {amount || 0}
+                  </div>
+                ))}
               </div>
             )}
-
-            {/* Costs */}
-            <div>
-              {Object.keys(cost).length > 0 ? (
-                <div>
-                  <div style={{ fontWeight: 'bold', marginBottom: '3px', fontSize: '10px' }}>Cost:</div>
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: '1fr 1fr',
-                    gridTemplateRows: '1fr 1fr',
-                    gap: '2px',
-                    gridAutoFlow: 'column' // Fill first column, then second column
-                  }}>
-                    {Object.entries(cost).map(([resourceType, amount]) => (
-                      <div key={resourceType} style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '3px',
-                        color: resources[resourceType] >= amount ? '#22c55e' : '#ef4444',
-                        fontSize: '10px'
-                      }}>
-                        <SvgIcon
-                          src={resourceIcons[resourceType]}
-                          alt={resourceType}
-                          size={12}
-                          isWhite={false}
-                        />
-                        <span>{amount || 0}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : (
-                <div style={{ fontWeight: 'bold', color: '#22c55e', fontSize: '10px' }}>
-                  Free!
-                </div>
-              )}
-
-              {atMaxCapacity && (
-                <div style={{
-                  marginTop: '3px',
-                  color: '#ef4444',
-                  fontWeight: 'bold',
-                  fontSize: '9px'
-                }}>
-                  MAX REACHED
-                </div>
-              )}
-
-            </div>
-          </div>
-        </div>
-      </div>
-
+          </>
+        );
+      })()}
     </div>
   );
 };
 
 const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resources, allStructuresUnlocked }) => {
-  const [cardHeights, setCardHeights] = useState({});
-  const [uniformHeight, setUniformHeight] = useState(null);
   const [activeCategory, setActiveCategory] = useState('productions');
   const [isTransitioning, setIsTransitioning] = useState(false);
 
@@ -234,17 +242,6 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
 
   const currentTileTypes = tileCategories[activeCategory];
 
-  // Handle height measurement from cards
-  const handleHeightMeasured = useCallback((tileType, height) => {
-    setCardHeights(prev => {
-      // Only update if height actually changed
-      if (prev[tileType] === height) {
-        return prev;
-      }
-      return { ...prev, [tileType]: height };
-    });
-  }, []);
-
   // Handle category switching with smooth transitions
   const handleCategoryChange = (newCategory) => {
     if (newCategory === activeCategory || isTransitioning) return;
@@ -257,24 +254,11 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
     // After animation completes, switch category
     setTimeout(() => {
       setActiveCategory(newCategory);
-      setCardHeights({}); // Reset heights for new category
-      setUniformHeight(null);
 
       // Immediately start showing new cards
       setIsTransitioning(false);
     }, 300); // Wait for full slide down animation
   };
-
-  // Update uniform height when card heights change
-  useEffect(() => {
-    const relevantHeights = currentTileTypes.map(type => cardHeights[type]).filter(h => h > 0);
-    if (relevantHeights.length === currentTileTypes.length) {
-      const maxHeight = Math.max(...relevantHeights);
-      if (maxHeight !== uniformHeight) {
-        setUniformHeight(maxHeight);
-      }
-    }
-  }, [cardHeights, currentTileTypes, uniformHeight]);
 
   return (
     <>
@@ -320,11 +304,10 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
         transform: `translateX(-50%) translateY(${isTransitioning ? '200px' : '0px'})`,
         display: 'flex',
         gap: 'clamp(9px, 1vw, 15px)',
-        zIndex: 100,
+        zIndex: 1000,
         padding: 'clamp(5px, 2vw, 20px)',
         maxWidth: '100vw',
-        overflowX: 'auto',
-        overflowY: 'visible',
+        overflow: 'visible',
         flexWrap: 'nowrap',
         transition: 'transform 0.3s ease-in-out'
       }}>
@@ -336,8 +319,6 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
             onClick={setSelectedTileType}
             tileCounts={tileCounts}
             resources={resources}
-            uniformHeight={uniformHeight}
-            onHeightMeasured={handleHeightMeasured}
             allStructuresUnlocked={allStructuresUnlocked}
           />
         ))}
