@@ -8,7 +8,7 @@ import { TILE_TYPES } from '../utils/gameConstants';
 // Character models for each structure type
 const CHARACTER_MODELS = {
   [TILE_TYPES.HOUSE]: '/src/assets/models/characters/medieval/barbarian.glb',
-  [TILE_TYPES.VILLAGE]: '/src/assets/models/characters/medieval/rogue.glb',
+  [TILE_TYPES.VILLAGE]: '/src/assets/models/characters/medieval/rogue-houded.glb',
   [TILE_TYPES.CITY]: '/src/assets/models/characters/medieval/mage.glb',
   [TILE_TYPES.CASTLE]: '/src/assets/models/characters/medieval/knight.glb',
   [TILE_TYPES.EMPIRE]: '/src/assets/models/characters/bananacat.glb'
@@ -65,7 +65,7 @@ const Character = ({ position, rotation, id, structureType, isFalling }) => {
   }, [actions, structureType, isFalling]);
 
   // Adjust scale for bananacat (bigger for visibility)
-  const scale = structureType === TILE_TYPES.EMPIRE ? 0.45 : 0.25;
+  const scale = structureType === TILE_TYPES.EMPIRE ? 0.225 : 0.125;
 
   // Handle falling animation
   useFrame(() => {

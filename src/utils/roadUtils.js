@@ -81,10 +81,9 @@ export const calculateRoadNetwork = (tiles) => {
     return roadTiles;
   }
 
-  // If only one tile, it gets a single road (M)
+  // If only one tile, no roads (it's not connected to anything)
   if (tilesWithRoads.length === 1) {
-    roadTiles.set(tilesWithRoads[0].key, new Set());
-    return roadTiles;
+    return roadTiles; // Return empty map, so it will display hexgrass instead
   }
 
   // Initialize all road tiles with empty sets

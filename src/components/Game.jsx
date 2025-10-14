@@ -327,6 +327,7 @@ const Game = () => {
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [fps, setFps] = useState(0);
+  const [optimizeMode, setOptimizeMode] = useState(false);
   const [currentTheme, setCurrentTheme] = useState(() => {
     // Detect user's system theme preference
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -855,11 +856,13 @@ const Game = () => {
           allStructuresUnlocked={allStructuresUnlocked}
           currentTheme={currentTheme}
         />
-        <CharacterManager
-          tiles={tiles}
-          fallingTiles={fallingTiles}
-          isResetting={isResetting}
-        />
+        {!optimizeMode && (
+          <CharacterManager
+            tiles={tiles}
+            fallingTiles={fallingTiles}
+            isResetting={isResetting}
+          />
+        )}
         </Canvas>
       </div>
 
@@ -883,6 +886,51 @@ const Game = () => {
         gap: '10px',
         zIndex: 200
       }}>
+        {/* Characters Toggle */}
+        <button
+          onClick={() => setOptimizeMode(!optimizeMode)}
+          style={{
+            background: 'rgba(40, 44, 52, 1)',
+            color: 'white',
+            border: '1px solid rgba(255, 255, 255, 0.3)',
+            padding: '8px',
+            borderRadius: '8px',
+            cursor: 'pointer',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '40px',
+            height: '40px',
+            transition: 'all 0.3s ease',
+            backdropFilter: 'blur(10px)'
+          }}
+          title={optimizeMode ? 'Characters disabled - Click to enable' : 'Characters enabled - Click to disable for better performance'}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'rgba(60, 64, 72, 1)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'rgba(40, 44, 52, 1)';
+          }}
+        >
+          {optimizeMode ? (
+            // Empty/disabled icon with diagonal line
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
+              <path fill="none" stroke="#ffffff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" d="M24 20a7 7 0 1 0 0-14a7 7 0 0 0 0 14M12 7.255A6.99 6.99 0 0 0 9 13a7 7 0 0 0 3.392 6M36 7.255A6.99 6.99 0 0 1 39 13a6.99 6.99 0 0 1-3 5.746M12 40v2h24v-2c0-3.727 0-5.591-.609-7.062a8 8 0 0 0-4.33-4.329C29.592 28 27.728 28 24 28s-5.591 0-7.061.609a8 8 0 0 0-4.33 4.33C12 34.409 12 36.273 12 40m32 2v-1.2c0-4.48 0-6.72-.872-8.432a8 8 0 0 0-3.496-3.496M4 42v-1.2c0-4.48 0-6.72.872-8.432a8 8 0 0 1 3.496-3.496"/>
+              <line x1="6" y1="6" x2="42" y2="42" stroke="#ffffff" strokeWidth="4" strokeLinecap="round"/>
+            </svg>
+          ) : (
+            // Filled/enabled icon
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
+              <g fill="none" stroke="#ffffff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4">
+                <path fill="#ffffff" d="M24 20a7 7 0 1 0 0-14a7 7 0 0 0 0 14"/>
+                <path d="M12 7.255A6.99 6.99 0 0 0 9 13a7 7 0 0 0 3.392 6M36 7.255A6.99 6.99 0 0 1 39 13a6.99 6.99 0 0 1-3 5.746"/>
+                <path fill="#ffffff" d="M12 40v2h24v-2c0-3.727 0-5.591-.609-7.062a8 8 0 0 0-4.33-4.329C29.592 28 27.728 28 24 28s-5.591 0-7.061.609a8 8 0 0 0-4.33 4.33C12 34.409 12 36.273 12 40"/>
+                <path d="M44 42v-1.2c0-4.48 0-6.72-.872-8.432a8 8 0 0 0-3.496-3.496M4 42v-1.2c0-4.48 0-6.72.872-8.432a8 8 0 0 1 3.496-3.496"/>
+              </g>
+            </svg>
+          )}
+        </button>
+
         {/* Reset Button */}
         <button
           onClick={tiles.size > 1 ? () => setShowResetConfirm(true) : undefined}
