@@ -162,7 +162,7 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
   }, []);
 
   const newGameDialogs = [
-    "Welcome to Hex Empire! I'm here to guide you.",
+    "Welcome to Apogée! I'm here to guide you.",
     "Your goal is to build and expand your empire across the hexagonal grid.",
     "Start by placing tiles adjacent to existing ones. Each tile costs resources.",
     "Producers generate resources over time. Use them wisely!",

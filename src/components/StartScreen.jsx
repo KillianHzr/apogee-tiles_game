@@ -97,7 +97,7 @@ const StartScreen = ({ onNewGame, onLoadGame, hasSavedGame }) => {
             textTransform: 'uppercase',
             fontFamily: 'Alpino Black, Calder LC, sans-serif'
           }}>
-            Hex Empire
+            Apogée
           </h1>
           <p style={{
             fontSize: 'clamp(0.9rem, 2.5vw, 1.1rem)',
