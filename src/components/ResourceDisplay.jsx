@@ -13,7 +13,7 @@ const ResourceDisplay = React.forwardRef(({ resources, resourcesPerSecond, baseR
   };
 
   return (
-    <div ref={ref} className="imperial-panel" style={{
+    <div ref={ref} style={{
       position: 'absolute',
       top: '7px',
       left: '50%',
@@ -28,8 +28,9 @@ const ResourceDisplay = React.forwardRef(({ resources, resourcesPerSecond, baseR
       justifyContent: 'center',
       maxWidth: '95vw',
       width: 'auto',
-      border: 'none',
-      boxShadow: 'none'
+      background: 'var(--selected-tile-color, rgba(42, 40, 50, 1))',
+      borderRadius: '0 0 16px 16px',
+      transition: 'background 0.3s ease-out'
     }}>
       {Object.entries(resources).map(([resourceType, amount]) => (
         <div key={resourceType} style={{
@@ -40,7 +41,7 @@ const ResourceDisplay = React.forwardRef(({ resources, resourcesPerSecond, baseR
           fontWeight: 'bold',
           minWidth: 'fit-content',
           padding: '6px 10px',
-          background: 'rgba(0, 0, 0, 0.3)',
+          background: 'rgba(42, 40, 50, 1)',
           borderRadius: '8px',
           border: '1px solid rgba(255, 255, 255, 0.2)'
         }}>

@@ -34,7 +34,7 @@ export const TILE_COLORS = {
   [TILE_TYPES.VILLAGE]: '#FF5858',          // Rouge moyen
   [TILE_TYPES.CITY]: '#FD3F3F',             // Rouge intense
   [TILE_TYPES.CASTLE]: '#F61818',           // Rouge puissant
-  [TILE_TYPES.EMPIRE]: '#E6110B'            // Rouge ultime (prestige)
+  [TILE_TYPES.EMPIRE]: '#6A1B9B'            // Violet impérial (prestige)
 };
 
 export const TILE_NAMES = {
