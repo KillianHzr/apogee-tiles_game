@@ -13,46 +13,50 @@ const ResourceDisplay = React.forwardRef(({ resources, resourcesPerSecond, baseR
   };
 
   return (
-    <div ref={ref} style={{
+    <div ref={ref} className="imperial-panel" style={{
       position: 'absolute',
       top: '7px',
       left: '50%',
       transform: 'translateX(-50%)',
-      background: 'rgba(40, 44, 52, 1)',
       color: 'white',
-      padding: 'clamp(8px, 2vw, 15px) clamp(12px, 3vw, 25px)',
-      borderRadius: '10px',
+      padding: 'clamp(10px, 2vw, 16px) clamp(16px, 3vw, 30px)',
       display: 'flex',
       alignItems: 'center',
-      gap: 'clamp(8px, 2vw, 20px)',
+      gap: 'clamp(10px, 2vw, 24px)',
       zIndex: 100,
-      backdropFilter: 'blur(10px)',
       flexWrap: 'wrap',
       justifyContent: 'center',
       maxWidth: '95vw',
-      width: 'auto'
+      width: 'auto',
+      border: 'none',
+      boxShadow: 'none'
     }}>
       {Object.entries(resources).map(([resourceType, amount]) => (
         <div key={resourceType} style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 'clamp(4px, 1vw, 8px)',
-          fontSize: 'clamp(12px, 2.5vw, 16px)',
+          gap: 'clamp(5px, 1vw, 10px)',
+          fontSize: 'clamp(13px, 2.5vw, 17px)',
           fontWeight: 'bold',
-          minWidth: 'fit-content'
+          minWidth: 'fit-content',
+          padding: '6px 10px',
+          background: 'rgba(0, 0, 0, 0.3)',
+          borderRadius: '8px',
+          border: '1px solid rgba(255, 255, 255, 0.2)'
         }}>
           <SvgIcon
             src={resourceIcons[resourceType]}
             alt={resourceType}
             size={20}
-            isWhite={true}
+            isPurple={true}
+            className="imperial-resource-icon"
             style={{
-              width: 'clamp(16px, 3vw, 20px)',
-              height: 'clamp(16px, 3vw, 20px)'
+              width: 'clamp(18px, 3vw, 22px)',
+              height: 'clamp(18px, 3vw, 22px)'
             }}
           />
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-            <span style={{ whiteSpace: 'nowrap' }}>
+            <span className="imperial-resource-value" style={{ whiteSpace: 'nowrap' }}>
               <span className="resource-name-desktop">{resourceNames[resourceType]}: </span>
               <span className="resource-name-mobile" style={{ display: 'none' }}>
                 {resourceNames[resourceType].charAt(0)}:
@@ -64,21 +68,22 @@ const ResourceDisplay = React.forwardRef(({ resources, resourcesPerSecond, baseR
                 fontSize: 'clamp(10px, 2vw, 12px)',
                 color: '#90EE90',
                 fontWeight: 'normal',
-                whiteSpace: 'nowrap'
+                whiteSpace: 'nowrap',
+                textShadow: '0 0 8px rgba(144, 238, 144, 0.5)'
               }}>
                 +{Math.round(resourcesPerSecond[resourceType])}/s
                 {resourceType === RESOURCE_TYPES.WOOD && woodBonusPercent > 0 && (
-                  <span style={{ color: '#FFD700' }}>
+                  <span className="imperial-resource-bonus">
                     {' '}(+{woodBonusPercent}%)
                   </span>
                 )}
                 {resourceType === RESOURCE_TYPES.STONE && stoneBonusPercent > 0 && (
-                  <span style={{ color: '#3498DB' }}>
+                  <span className="imperial-resource-bonus">
                     {' '}(+{stoneBonusPercent}%)
                   </span>
                 )}
                 {resourceType === RESOURCE_TYPES.METAL && metalBonusPercent > 0 && (
-                  <span style={{ color: '#9B59B6' }}>
+                  <span className="imperial-resource-bonus">
                     {' '}(+{metalBonusPercent}%)
                   </span>
                 )}

@@ -232,14 +232,9 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
         cursor: canAdvance ? 'pointer' : 'default'
       }}
     >
-      <div style={{
+      <div className="imperial-dialog" style={{
         position: 'relative',
-        background: 'rgba(40, 44, 52, 0.98)',
-        border: '2px solid rgba(255, 255, 255, 0.3)',
-        borderRadius: '15px',
-        padding: '25px 30px',
-        boxShadow: '0 10px 40px rgba(0, 0, 0, 0.5)',
-        backdropFilter: 'blur(10px)'
+        padding: '25px 30px'
       }}>
         {/* Character 3D Model - Container with circle background */}
         <div style={{
@@ -258,10 +253,10 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
             left: 0,
             width: '120px',
             height: '120px',
-            background: 'rgba(40, 44, 52, 0.95)',
-            border: '3px solid rgba(255, 255, 255, 0.3)',
+            background: 'rgba(42, 40, 50, 1)',
+            border: '3px solid var(--imperial-purple-medium)',
             borderRadius: '50%',
-            boxShadow: '0 5px 20px rgba(0, 0, 0, 0.5)',
+            boxShadow: 'var(--imperial-shadow-large), var(--imperial-glow)',
             zIndex: 0
           }} />
 
@@ -283,16 +278,16 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
           </Canvas>
 
           {/* Name label */}
-          <div style={{
+          <div className="imperial-text-white" style={{
             position: 'absolute',
             bottom: '-35px',
             left: '0',
             width: '120px',
             textAlign: 'center',
-            color: 'white',
             fontSize: '14px',
             fontWeight: 'bold',
-            textShadow: '0 2px 4px rgba(0, 0, 0, 0.5)'
+            textShadow: '0 0 10px rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.8)',
+            letterSpacing: '1px'
           }}>
             Killian
           </div>
@@ -300,12 +295,13 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
 
         {/* Dialog Text */}
         <div style={{
-          color: 'white',
+          color: 'var(--imperial-text-light)',
           fontSize: 'clamp(0.95rem, 2.5vw, 1.1rem)',
           lineHeight: '1.6',
           minHeight: '80px',
           paddingLeft: '140px',
-          position: 'relative'
+          position: 'relative',
+          textShadow: '0 2px 4px rgba(0, 0, 0, 0.6)'
         }}>
           <span>{displayedText}</span>
           {isTyping && (
@@ -334,8 +330,11 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
                 height: '8px',
                 borderRadius: '50%',
                 background: index === currentDialogIndex
-                  ? 'rgba(255, 255, 255, 0.8)'
-                  : 'rgba(255, 255, 255, 0.2)',
+                  ? 'var(--imperial-white)'
+                  : 'rgba(255, 255, 255, 0.3)',
+                boxShadow: index === currentDialogIndex
+                  ? '0 0 8px rgba(255, 255, 255, 0.6)'
+                  : 'none',
                 transition: 'all 0.3s ease'
               }}
             />
@@ -344,13 +343,14 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
 
         {/* Click hint */}
         {canAdvance && (
-          <div style={{
+          <div className="imperial-text-white" style={{
             position: 'absolute',
             bottom: '10px',
             right: '20px',
-            color: 'rgba(255, 255, 255, 0.5)',
             fontSize: '0.85rem',
-            fontStyle: 'italic'
+            fontStyle: 'italic',
+            opacity: 0.8,
+            animation: 'pulse 2s ease-in-out infinite'
           }}>
             Click to continue...
           </div>

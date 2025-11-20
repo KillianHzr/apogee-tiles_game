@@ -43,9 +43,10 @@ export const TILE_ICONS = {
 // Simple color filters
 const makeBlack = () => 'brightness(0) saturate(100%)';
 const makeWhite = () => 'brightness(0) saturate(100%) invert(1)';
+const makePurple = () => 'brightness(0) saturate(100%) invert(38%) sepia(84%) saturate(1685%) hue-rotate(245deg) brightness(93%) contrast(90%)';
 
 // Helper component to render SVG icons with simple black/white coloring
-export const SvgIcon = ({ src, alt, size = 24, className = '', style = {}, isWhite = false }) => {
+export const SvgIcon = ({ src, alt, size = 24, className = '', style = {}, isWhite = false, isPurple = false }) => {
   let iconStyle = {
     width: size,
     height: size,
@@ -54,8 +55,10 @@ export const SvgIcon = ({ src, alt, size = 24, className = '', style = {}, isWhi
     ...style
   };
 
-  // Apply black or white filter
-  if (isWhite) {
+  // Apply black, white or purple filter
+  if (isPurple) {
+    iconStyle.filter = makePurple();
+  } else if (isWhite) {
     iconStyle.filter = makeWhite();
   } else {
     iconStyle.filter = makeBlack();

@@ -1,0 +1,426 @@
+/* ========================================
+   IMPERIAL THEME - Design System
+   Couleurs violettes: #9872DE, #6A1B9B, #4A0C6A
+   Thème: Pierre, Bois, Impérial
+   ======================================== */
+
+:root {
+  /* Imperial Purple Shades */
+  --imperial-purple-light: #9872DE;
+  --imperial-purple-medium: #6A1B9B;
+  --imperial-purple-dark: #4A0C6A;
+
+  /* Additional Imperial Colors - White theme */
+  --imperial-white: #FFFFFF;
+  --imperial-white-light: #F5F5F5;
+  --imperial-silver: #E0E0E0;
+  --imperial-white-dark: #CCCCCC;
+
+  /* Stone Textures (simulated with gradients) */
+  --stone-texture: linear-gradient(135deg,
+    rgba(90, 90, 90, 0.1) 0%,
+    rgba(70, 70, 70, 0.05) 25%,
+    rgba(100, 100, 100, 0.08) 50%,
+    rgba(80, 80, 80, 0.06) 75%,
+    rgba(90, 90, 90, 0.1) 100%);
+
+  /* Wood Textures */
+  --wood-texture: linear-gradient(90deg,
+    rgba(101, 67, 33, 0.2) 0%,
+    rgba(139, 90, 43, 0.15) 50%,
+    rgba(101, 67, 33, 0.2) 100%);
+
+  /* Glass/Panel Backgrounds - Purple-tinted gray for cohesion */
+  --imperial-panel-bg: rgba(42, 40, 50, 1);
+  --imperial-panel-bg-gradient: linear-gradient(135deg,
+    rgba(42, 40, 50, 1) 0%,
+    rgba(50, 45, 60, 1) 100%);
+
+  --imperial-panel-bg-light: linear-gradient(135deg,
+    rgba(55, 52, 65, 1) 0%,
+    rgba(65, 60, 75, 1) 100%);
+
+  /* Border Styles */
+  --imperial-border-white: 2px solid var(--imperial-white);
+  --imperial-border-stone: 3px solid rgba(255, 255, 255, 0.4);
+  --imperial-border-ornate: 4px solid;
+  --imperial-border-color: linear-gradient(135deg,
+    var(--imperial-white) 0%,
+    var(--imperial-silver) 50%,
+    var(--imperial-white) 100%);
+
+  /* Shadows - Subtle purple glow */
+  --imperial-shadow-small: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --imperial-shadow-medium: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --imperial-shadow-large: 0 12px 40px rgba(0, 0, 0, 0.5);
+  --imperial-glow: 0 0 20px rgba(106, 27, 155, 0.3);
+  --imperial-glow-hover: 0 0 30px rgba(152, 114, 222, 0.4);
+
+  /* Text Colors */
+  --imperial-text-light: #F5F5F5;
+  --imperial-text-white: var(--imperial-white);
+  --imperial-text-muted: rgba(245, 245, 245, 0.7);
+}
+
+/* ========================================
+   STONE PANEL EFFECT
+   ======================================== */
+.imperial-panel {
+  position: relative;
+  background: var(--imperial-panel-bg);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 16px;
+  box-shadow: var(--imperial-shadow-medium);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+}
+
+.imperial-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--stone-texture);
+  opacity: 0.3;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.imperial-panel > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ========================================
+   ORNATE BORDER EFFECT
+   ======================================== */
+.imperial-border-ornate {
+  position: relative;
+  padding: 4px;
+  background: var(--imperial-border-color);
+  border-radius: 18px;
+  box-shadow: var(--imperial-shadow-medium);
+}
+
+.imperial-border-ornate::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  background: var(--imperial-panel-bg);
+  border-radius: 16px;
+  z-index: 0;
+}
+
+.imperial-border-ornate > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Corner decorations */
+.imperial-corners::after,
+.imperial-corners::before {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-style: solid;
+  border-color: var(--imperial-white);
+}
+
+.imperial-corners::before {
+  top: -2px;
+  left: -2px;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 8px;
+}
+
+.imperial-corners::after {
+  bottom: -2px;
+  right: -2px;
+  border-width: 0 3px 3px 0;
+  border-bottom-right-radius: 8px;
+}
+
+/* ========================================
+   BUTTON STYLES
+   ======================================== */
+.imperial-button {
+  position: relative;
+  background: rgba(42, 40, 50, 1);
+  color: var(--imperial-text-light);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  box-shadow: var(--imperial-shadow-small);
+  overflow: hidden;
+}
+
+.imperial-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.2) 50%,
+    transparent 100%);
+  transition: left 0.5s ease;
+}
+
+.imperial-button:hover {
+  background: linear-gradient(135deg, var(--imperial-purple-dark) 0%, var(--imperial-purple-medium) 100%);
+  border-color: var(--imperial-purple-light);
+  box-shadow: var(--imperial-shadow-medium), var(--imperial-glow-hover);
+  transform: translateY(-2px);
+}
+
+.imperial-button:hover::before {
+  left: 100%;
+}
+
+.imperial-button:active {
+  transform: translateY(0);
+  box-shadow: var(--imperial-shadow-small);
+}
+
+.imperial-button:disabled {
+  background: linear-gradient(135deg, rgba(106, 27, 155, 0.5) 0%, rgba(74, 12, 106, 0.5) 100%);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: rgba(245, 245, 245, 0.5);
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ========================================
+   CARD STYLES
+   ======================================== */
+.imperial-card {
+  position: relative;
+  background: var(--imperial-panel-bg);
+  border: 3px solid var(--imperial-white);
+  border-radius: 12px;
+  box-shadow: var(--imperial-shadow-medium);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.imperial-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--stone-texture);
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.imperial-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--imperial-shadow-large), var(--imperial-glow);
+  border-color: var(--imperial-white-light);
+}
+
+.imperial-card.selected {
+  border-color: var(--imperial-white-light);
+  box-shadow: var(--imperial-shadow-large), var(--imperial-glow);
+  transform: scale(1.05);
+}
+
+/* ========================================
+   RESOURCE DISPLAY STYLES
+   ======================================== */
+.imperial-resource-icon {
+  filter: drop-shadow(0 2px 4px rgba(74, 12, 106, 0.5));
+}
+
+.imperial-resource-value {
+  color: var(--imperial-text-light);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+  font-weight: bold;
+}
+
+.imperial-resource-bonus {
+  color: var(--imperial-white);
+  text-shadow: 0 2px 4px rgba(255, 255, 255, 0.6);
+}
+
+/* ========================================
+   MENU / NAV STYLES
+   ======================================== */
+.imperial-menu {
+  background: var(--imperial-panel-bg);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  box-shadow: var(--imperial-shadow-medium);
+  backdrop-filter: blur(10px);
+}
+
+.imperial-menu-item {
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: none;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--imperial-text-light);
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: capitalize;
+}
+
+.imperial-menu-item:hover {
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow: var(--imperial-shadow-small);
+}
+
+.imperial-menu-item.active {
+  background: var(--imperial-purple-medium);
+  color: var(--imperial-white);
+  box-shadow: var(--imperial-shadow-small), var(--imperial-glow);
+}
+
+/* ========================================
+   DIALOG / MODAL STYLES
+   ======================================== */
+.imperial-dialog {
+  position: relative;
+  background: rgba(42, 40, 50, 1);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 15px;
+  padding: 25px 30px;
+  box-shadow: var(--imperial-shadow-large);
+  /*overflow: hidden;*/
+}
+
+.imperial-dialog::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--stone-texture);
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.imperial-dialog::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--imperial-purple-medium) 50%,
+    transparent 100%);
+}
+
+/* ========================================
+   TITLE / HEADING STYLES
+   ======================================== */
+.imperial-title {
+  color: var(--imperial-white);
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.8),
+    0 0 10px rgba(255, 255, 255, 0.5);
+  font-family: 'Alpino Black', 'Calder LC', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.imperial-subtitle {
+  color: var(--imperial-text-muted);
+  font-style: italic;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+/* ========================================
+   WOOD PANEL EFFECT (for variety)
+   ======================================== */
+.imperial-wood-panel {
+  position: relative;
+  background: linear-gradient(135deg, #654321 0%, #8B5A2B 100%);
+  border: 3px solid var(--imperial-white);
+  border-radius: 12px;
+  box-shadow: var(--imperial-shadow-medium);
+  overflow: hidden;
+}
+
+.imperial-wood-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--wood-texture);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+/* ========================================
+   ANIMATIONS
+   ======================================== */
+@keyframes imperial-glow {
+  0%, 100% {
+    box-shadow: var(--imperial-shadow-medium);
+  }
+  50% {
+    box-shadow: var(--imperial-shadow-medium), var(--imperial-glow);
+  }
+}
+
+@keyframes imperial-shine {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+.imperial-pulse {
+  animation: imperial-glow 2s ease-in-out infinite;
+}
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+.imperial-text-white {
+  color: var(--imperial-white);
+}
+
+.imperial-text-silver {
+  color: var(--imperial-silver);
+}
+
+.imperial-divider {
+  height: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--imperial-white) 50%,
+    transparent 100%);
+  margin: 20px 0;
+}
+
+/* Backdrop for modals/overlays */
+.imperial-backdrop {
+  background: radial-gradient(circle at center,
+    rgba(74, 12, 106, 0.9) 0%,
+    rgba(0, 0, 0, 0.95) 100%);
+}

@@ -18,17 +18,17 @@ import nightIcon from '../assets/icons/night.svg?url';
 let selectedTileTypeRef = null;
 import { hexKey } from '../utils/hexUtils';
 
-// Theme configurations
+// Theme configurations - Blue gradient for 3D scene background
 const THEMES = {
   jour: {
     name: 'Day',
-    center: '#4a6fa5',
-    edges: '#59a8bf'
+    center: '#4a6fa5',  // Light blue
+    edges: '#59a8bf'    // Lighter blue
   },
   nuit: {
     name: 'Night',
-    center: '#2c3e50',
-    edges: '#0f0f23'
+    center: '#2c3e50',  // Dark blue
+    edges: '#0f0f23'    // Very dark blue
   }
 };
 
@@ -890,9 +890,9 @@ const Game = () => {
         <button
           onClick={() => setOptimizeMode(!optimizeMode)}
           style={{
-            background: 'rgba(40, 44, 52, 1)',
+            background: 'linear-gradient(135deg, var(--imperial-purple-medium) 0%, var(--imperial-purple-dark) 100%)',
             color: 'white',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
+            border: '2px solid var(--imperial-white)',
             padding: '8px',
             borderRadius: '8px',
             cursor: 'pointer',
@@ -902,14 +902,20 @@ const Game = () => {
             width: '40px',
             height: '40px',
             transition: 'all 0.3s ease',
-            backdropFilter: 'blur(10px)'
+            boxShadow: 'var(--imperial-shadow-small)'
           }}
           title={optimizeMode ? 'Characters disabled - Click to enable' : 'Characters enabled - Click to disable for better performance'}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(60, 64, 72, 1)';
+            e.currentTarget.style.background = 'linear-gradient(135deg, var(--imperial-purple-dark) 0%, var(--imperial-purple-medium) 100%)';
+            e.currentTarget.style.borderColor = 'var(--imperial-purple-light)';
+            e.currentTarget.style.boxShadow = 'var(--imperial-shadow-medium), var(--imperial-glow-hover)';
+            e.currentTarget.style.transform = 'translateY(-2px)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(40, 44, 52, 1)';
+            e.currentTarget.style.background = 'rgba(42, 40, 50, 1)';
+            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+            e.currentTarget.style.boxShadow = 'var(--imperial-shadow-small)';
+            e.currentTarget.style.transform = 'translateY(0)';
           }}
         >
           {optimizeMode ? (
@@ -936,7 +942,7 @@ const Game = () => {
           onClick={tiles.size > 1 ? () => setShowResetConfirm(true) : undefined}
           disabled={tiles.size <= 1}
           style={{
-            background: 'rgba(40, 44, 52, 1)',
+            background: 'rgba(42, 40, 50, 1)',
             color: tiles.size > 1 ? 'white' : '#666666',
             border: `1px solid ${tiles.size > 1 ? 'rgba(255, 255, 255, 0.3)' : '#444444'}`,
             padding: '8px 12px',
@@ -961,7 +967,7 @@ const Game = () => {
           }}
           onMouseLeave={(e) => {
             if (tiles.size > 1) {
-              e.target.style.background = 'rgba(40, 44, 52, 1)';
+              e.target.style.background = 'rgba(42, 40, 50, 1)';
               e.target.style.border = '1px solid rgba(255, 255, 255, 0.3)';
             }
           }}
@@ -973,9 +979,9 @@ const Game = () => {
         <button
           onClick={() => setCurrentTheme(currentTheme === 'jour' ? 'nuit' : 'jour')}
           style={{
-            background: 'rgba(40, 44, 52, 1)',
+            background: 'rgba(42, 40, 50, 1)',
             color: 'white',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
+            border: '2px solid rgba(255, 255, 255, 0.3)',
             padding: '8px',
             borderRadius: '8px',
             cursor: 'pointer',
@@ -985,17 +991,29 @@ const Game = () => {
             width: '40px',
             height: '40px',
             transition: 'all 0.3s ease',
-            backdropFilter: 'blur(10px)'
+            boxShadow: 'var(--imperial-shadow-small)'
           }}
           title={currentTheme === 'jour' ? 'Switch to night mode' : 'Switch to day mode'}
+          onMouseEnter={(e) => {
+            e.target.style.background = 'linear-gradient(135deg, var(--imperial-purple-dark) 0%, var(--imperial-purple-medium) 100%)';
+            e.target.style.borderColor = 'var(--imperial-purple-light)';
+            e.target.style.boxShadow = 'var(--imperial-shadow-medium), var(--imperial-glow-hover)';
+            e.target.style.transform = 'translateY(-2px)';
+          }}
+          onMouseLeave={(e) => {
+            e.target.style.background = 'rgba(40, 44, 52, 1)';
+            e.target.style.borderColor = 'rgba(255, 255, 255, 0.3)';
+            e.target.style.boxShadow = 'var(--imperial-shadow-small)';
+            e.target.style.transform = 'translateY(0)';
+          }}
         >
           <img
             src={currentTheme === 'jour' ? dayIcon : nightIcon}
             alt={currentTheme === 'jour' ? 'Day' : 'Night'}
             style={{
-              width: '20px',
-              height: '20px',
-              filter: 'brightness(0) saturate(100%) invert(1)'
+              width: '22px',
+              height: '22px',
+              filter: 'brightness(0) saturate(100%) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.5))'
             }}
           />
         </button>
@@ -1003,68 +1021,50 @@ const Game = () => {
 
       {/* Reset Confirmation Modal */}
       {showResetConfirm && (
-        <div style={{
+        <div className="imperial-backdrop" style={{
           position: 'fixed',
           top: 0,
           left: 0,
           width: '100%',
           height: '100%',
-          background: 'rgba(0, 0, 0, 0.7)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           zIndex: 10000
         }}>
-          <div style={{
-            background: 'rgba(40, 44, 52, 1)',
-            color: 'white',
-            padding: '30px',
-            borderRadius: '15px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-            backdropFilter: 'blur(10px)',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            maxWidth: '400px',
+          <div className="imperial-panel imperial-corners" style={{
+            padding: '35px 40px',
+            maxWidth: '450px',
             textAlign: 'center'
           }}>
-            <div style={{
-              fontSize: '24px',
-              marginBottom: '15px',
+            <div className="imperial-title" style={{
+              fontSize: '26px',
+              marginBottom: '20px',
               fontFamily: 'Alpino Black, Calder LC, sans-serif',
-              textTransform: 'uppercase'
+              textTransform: 'uppercase',
+              letterSpacing: '3px'
             }}>
-              Confirm
+              Confirm Reset
             </div>
-            <div style={{
-              fontSize: '16px',
-              marginBottom: '25px',
-              color: '#cccccc',
-              lineHeight: '1.4'
+            <div className="imperial-subtitle" style={{
+              fontSize: '17px',
+              marginBottom: '30px',
+              lineHeight: '1.5'
             }}>
               Are you sure you want to restart? All your tiles and resources will be lost.
             </div>
             <div style={{
               display: 'flex',
-              gap: '15px',
+              gap: '18px',
               justifyContent: 'center'
             }}>
               <button
                 onClick={() => setShowResetConfirm(false)}
+                className="imperial-button"
                 style={{
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  color: 'white',
-                  border: '1px solid rgba(255, 255, 255, 0.3)',
-                  padding: '10px 20px',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontSize: '14px',
-                  fontWeight: 'bold',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.background = 'rgba(255, 255, 255, 0.2)';
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.background = 'rgba(255, 255, 255, 0.1)';
+                  padding: '12px 28px',
+                  fontSize: '15px',
+                  letterSpacing: '1px'
                 }}
               >
                 Cancel
@@ -1074,27 +1074,15 @@ const Game = () => {
                   setShowResetConfirm(false);
                   handleReset();
                 }}
+                className="imperial-button"
                 style={{
-                  background: '#ff4444',
-                  color: 'white',
-                  border: '1px solid #ff4444',
-                  padding: '10px 20px',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  fontSize: '14px',
-                  fontWeight: 'bold',
-                  transition: 'all 0.3s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.target.style.background = '#cc3333';
-                  e.target.style.border = '1px solid #cc3333';
-                }}
-                onMouseLeave={(e) => {
-                  e.target.style.background = '#ff4444';
-                  e.target.style.border = '1px solid #ff4444';
+                  background: 'linear-gradient(135deg, #ff4444 0%, #cc0000 100%)',
+                  padding: '12px 28px',
+                  fontSize: '15px',
+                  letterSpacing: '1px'
                 }}
               >
-                Confirm
+                Confirm Reset
               </button>
             </div>
           </div>
@@ -1189,7 +1177,7 @@ const Game = () => {
               fontSize: '12px'
             }}
           >
-            🎉 Trigger Victory
+            Trigger Victory
           </button>
           <button
             onClick={startResetAnimation}
@@ -1203,7 +1191,7 @@ const Game = () => {
               fontSize: '12px'
             }}
           >
-            💥 Animated Reset
+            Animated Reset
           </button>
         </div>
       )}
@@ -1211,31 +1199,30 @@ const Game = () => {
 
       {/* Victory Popup (disappears after 3s) */}
       {gameState === 'victory' && showVictoryPopup && (
-        <div style={{
+        <div className="imperial-panel imperial-corners" style={{
           position: 'absolute',
           top: '50%',
           left: '50%',
           transform: 'translate(-50%, -50%)',
-          background: 'rgba(40, 44, 52, 1)',
-          color: 'white',
-          padding: '20px 30px',
-          borderRadius: '8px',
-          border: '1px solid rgba(255, 255, 255, 0.3)',
+          padding: '30px 40px',
           zIndex: 10000,
           textAlign: 'center',
-          maxWidth: '90vw'
+          maxWidth: '90vw',
+          border: '3px solid var(--imperial-purple-medium)',
+          boxShadow: 'var(--imperial-shadow-large), var(--imperial-glow-hover)'
         }}>
-          <h2 style={{
-            fontSize: 'clamp(1.5rem, 5vw, 2rem)',
+          <h2 className="imperial-title" style={{
+            fontSize: 'clamp(1.8rem, 5vw, 2.5rem)',
             fontWeight: 'bold',
-            margin: '0 0 10px 0',
+            margin: '0 0 15px 0',
             fontFamily: 'Alpino Black, Calder LC, sans-serif',
-            textTransform: 'uppercase'
+            textTransform: 'uppercase',
+            letterSpacing: '4px'
           }}>
             EMPIRE ACHIEVED!
           </h2>
-          <p style={{
-            fontSize: 'clamp(1rem, 3vw, 1.2rem)',
+          <p className="imperial-subtitle" style={{
+            fontSize: 'clamp(1rem, 3vw, 1.3rem)',
             margin: '0'
           }}>
             You have conquered the hexagonal world!
@@ -1254,27 +1241,14 @@ const Game = () => {
         }}>
           <button
             onClick={triggerFallingAnimation}
+            className="imperial-button"
             style={{
-              background: 'rgba(40, 44, 52, 1)',
-              color: 'white',
-              border: '1px solid rgba(255, 255, 255, 0.3)',
-              borderRadius: '8px',
-              padding: '12px 20px',
-              fontSize: 'clamp(14px, 3vw, 18px)',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-              transition: 'all 0.3s ease',
+              padding: '14px 28px',
+              fontSize: 'clamp(15px, 3vw, 19px)',
               display: 'flex',
               alignItems: 'center',
-              gap: '10px'
-            }}
-            onMouseEnter={(e) => {
-              e.target.style.background = '#ef4444';
-              e.target.style.border = '1px solid #ef4444';
-            }}
-            onMouseLeave={(e) => {
-              e.target.style.background = 'rgba(40, 44, 52, 1)';
-              e.target.style.border = '1px solid rgba(255, 255, 255, 0.3)';
+              gap: '12px',
+              letterSpacing: '2px'
             }}
           >
             <span>Watch the Fall of the Empire</span>
@@ -1284,13 +1258,12 @@ const Game = () => {
 
       {/* End Screen */}
       {gameState === 'ended' && (
-        <div style={{
+        <div className="imperial-backdrop" style={{
           position: 'fixed',
           top: '0',
           left: '0',
           width: '100vw',
           height: '100vh',
-          background: 'rgba(0, 0, 0, 0.7)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -1302,11 +1275,7 @@ const Game = () => {
         }}>
 
           {/* Main Container */}
-          <div style={{
-            background: 'rgba(40, 44, 52, 0.95)',
-            color: 'white',
-            borderRadius: '20px',
-            border: '2px solid rgba(255, 255, 255, 0.3)',
+          <div className="imperial-panel imperial-corners" style={{
             padding: '50px 40px',
             maxWidth: '600px',
             width: '100%',
@@ -1314,20 +1283,20 @@ const Game = () => {
             flexDirection: 'column',
             alignItems: 'center',
             gap: '40px',
-            boxShadow: '0 20px 60px rgba(0, 0, 0, 0.5)',
-            backdropFilter: 'blur(10px)'
+            border: '3px solid var(--imperial-purple-medium)'
           }}>
             {/* Empire Icon */}
             <div style={{
               width: '120px',
               height: '120px',
-              background: 'rgba(255, 255, 255, 0.1)',
+              background: 'rgba(55, 52, 65, 1)',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               padding: '20px',
-              border: '3px solid rgba(255, 255, 255, 0.2)'
+              border: '3px solid var(--imperial-purple-medium)',
+              boxShadow: 'var(--imperial-shadow-large), var(--imperial-glow)'
             }}>
               <SvgIcon
                 src={TILE_ICONS[TILE_TYPES.EMPIRE]}
@@ -1341,20 +1310,19 @@ const Game = () => {
             <div style={{
               textAlign: 'center'
             }}>
-              <h1 style={{
+              <h1 className="imperial-title" style={{
                 fontSize: 'clamp(2rem, 6vw, 3rem)',
                 fontWeight: 'bold',
                 margin: '0 0 10px 0',
-                letterSpacing: '2px',
+                letterSpacing: '4px',
                 textTransform: 'uppercase',
                 fontFamily: 'Alpino Black, Calder LC, sans-serif'
               }}>
                 Empire Achieved
               </h1>
-              <p style={{
+              <p className="imperial-subtitle" style={{
                 fontSize: 'clamp(0.9rem, 2.5vw, 1.1rem)',
                 margin: '0',
-                color: '#aaaaaa',
                 fontStyle: 'italic'
               }}>
                 You have conquered the hexagonal world
@@ -1364,12 +1332,13 @@ const Game = () => {
             {/* Statistics */}
             <div style={{
               width: '100%',
-              background: 'rgba(255, 255, 255, 0.05)',
+              background: 'rgba(0, 0, 0, 0.2)',
               borderRadius: '12px',
               padding: '20px',
               display: 'flex',
               flexDirection: 'column',
-              gap: '20px'
+              gap: '20px',
+              border: '1px solid rgba(106, 27, 155, 0.3)'
             }}>
               {/* Resources Generated */}
               <div>
@@ -1407,11 +1376,7 @@ const Game = () => {
               </div>
 
               {/* Divider */}
-              <div style={{
-                width: '100%',
-                height: '1px',
-                background: 'rgba(255, 255, 255, 0.1)'
-              }} />
+              <div className="imperial-divider" />
 
               {/* Game Info */}
               <div>
@@ -1448,24 +1413,12 @@ const Game = () => {
             {/* Button */}
             <button
               onClick={resetGameState}
+              className="imperial-button"
               style={{
-                background: 'rgba(40, 44, 52, 1)',
-                color: 'white',
-                border: '1px solid rgba(255, 255, 255, 0.3)',
-                padding: '12px 24px',
-                borderRadius: '8px',
-                cursor: 'pointer',
+                width: '100%',
+                padding: '14px 24px',
                 fontSize: 'clamp(0.9rem, 2.5vw, 1rem)',
-                fontWeight: 'bold',
-                transition: 'all 0.3s ease',
-                backdropFilter: 'blur(10px)',
-                width: '100%'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.background = 'rgba(60, 64, 72, 1)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.background = 'rgba(40, 44, 52, 1)';
+                letterSpacing: '2px'
               }}
             >
               Build New Empire
@@ -1524,13 +1477,12 @@ const Game = () => {
 
       {/* Credits popup */}
       {showCredits && (
-        <div style={{
+        <div className="imperial-backdrop" style={{
           position: 'fixed',
           top: 0,
           left: 0,
           width: '100%',
           height: '100%',
-          background: 'rgba(0, 0, 0, 0.8)',
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
@@ -1538,22 +1490,20 @@ const Game = () => {
         }}
         onClick={() => setShowCredits(false)}
         >
-          <div style={{
-            background: 'rgba(40, 44, 52, 1)',
-            color: 'white',
-            padding: '30px',
-            borderRadius: '15px',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            maxWidth: '500px',
-            textAlign: 'center'
+          <div className="imperial-panel" style={{
+            padding: '35px 40px',
+            maxWidth: '550px',
+            textAlign: 'center',
+            border: '2px solid var(--imperial-purple-medium)'
           }}
           onClick={(e) => e.stopPropagation()}
           >
-            <div style={{
-              fontSize: '24px',
-              marginBottom: '20px',
+            <div className="imperial-title" style={{
+              fontSize: '26px',
+              marginBottom: '25px',
               fontFamily: 'Alpino Black, Calder LC, sans-serif',
-              textTransform: 'uppercase'
+              textTransform: 'uppercase',
+              color: 'white'
             }}>
               Credits
             </div>
@@ -1578,22 +1528,11 @@ const Game = () => {
             </div>
             <button
               onClick={() => setShowCredits(false)}
+              className="imperial-button"
               style={{
-                background: 'rgba(255, 255, 255, 0.1)',
-                color: 'white',
-                border: '1px solid rgba(255, 255, 255, 0.3)',
-                padding: '10px 20px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontSize: '14px',
-                fontWeight: 'bold',
-                transition: 'all 0.3s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.background = 'rgba(255, 255, 255, 0.2)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.background = 'rgba(255, 255, 255, 0.1)';
+                padding: '12px 28px',
+                fontSize: '15px',
+                letterSpacing: '1px'
               }}
             >
               Close
@@ -1604,13 +1543,12 @@ const Game = () => {
 
       {/* Shortcuts popup */}
       {showShortcuts && (
-        <div style={{
+        <div className="imperial-backdrop" style={{
           position: 'fixed',
           top: 0,
           left: 0,
           width: '100%',
           height: '100%',
-          background: 'rgba(0, 0, 0, 0.8)',
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
@@ -1618,22 +1556,20 @@ const Game = () => {
         }}
         onClick={() => setShowShortcuts(false)}
         >
-          <div style={{
-            background: 'rgba(40, 44, 52, 1)',
-            color: 'white',
-            padding: '30px',
-            borderRadius: '15px',
-            border: '1px solid rgba(255, 255, 255, 0.2)',
-            maxWidth: '500px',
-            textAlign: 'center'
+          <div className="imperial-panel" style={{
+            padding: '35px 40px',
+            maxWidth: '550px',
+            textAlign: 'center',
+            border: '2px solid var(--imperial-purple-medium)'
           }}
           onClick={(e) => e.stopPropagation()}
           >
-            <div style={{
-              fontSize: '24px',
-              marginBottom: '25px',
+            <div className="imperial-title" style={{
+              fontSize: '26px',
+              marginBottom: '30px',
               fontFamily: 'Alpino Black, Calder LC, sans-serif',
-              textTransform: 'uppercase'
+              textTransform: 'uppercase',
+              color: 'white'
             }}>
               Keyboard Shortcuts
             </div>
@@ -1712,22 +1648,12 @@ const Game = () => {
             </div>
             <button
               onClick={() => setShowShortcuts(false)}
+              className="imperial-button"
               style={{
-                background: 'rgba(255, 255, 255, 0.1)',
-                color: 'white',
-                border: '1px solid rgba(255, 255, 255, 0.3)',
-                padding: '10px 20px',
-                borderRadius: '8px',
-                cursor: 'pointer',
-                fontSize: '14px',
-                fontWeight: 'bold',
-                transition: 'all 0.3s ease'
-              }}
-              onMouseEnter={(e) => {
-                e.target.style.background = 'rgba(255, 255, 255, 0.2)';
-              }}
-              onMouseLeave={(e) => {
-                e.target.style.background = 'rgba(255, 255, 255, 0.1)';
+                padding: '12px 28px',
+                fontSize: '15px',
+                letterSpacing: '1px',
+                marginTop: '10px'
               }}
             >
               Close

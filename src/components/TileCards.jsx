@@ -116,7 +116,12 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, allStr
           height: 'auto',
           display: 'block',
           borderRadius: '12px',
-          border: isSelected ? '4px solid #FFD166' : '4px solid transparent',
+          border: isSelected
+            ? '4px solid var(--imperial-purple-light)'
+            : '3px solid rgba(255, 255, 255, 0.3)',
+          boxShadow: isSelected
+            ? 'var(--imperial-shadow-large), var(--imperial-glow)'
+            : 'var(--imperial-shadow-small)',
           filter: isCompleted
             ? 'sepia(100%) saturate(200%) hue-rotate(80deg) brightness(0.6)'
             : (canPlace ? 'none' : 'grayscale(100%) brightness(0.6)'),
@@ -263,7 +268,7 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
   return (
     <>
       {/* Category Menu */}
-      <div style={{
+      <div className="imperial-menu" style={{
         position: 'absolute',
         bottom: '250px',
         left: '50%',
@@ -271,24 +276,16 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
         display: 'flex',
         gap: '10px',
         zIndex: 101,
-        background: 'rgba(40, 44, 52, 1)',
-        borderRadius: '12px',
-        padding: '8px'
+        padding: '10px'
       }}>
         {Object.keys(tileCategories).map(category => (
           <button
             key={category}
             onClick={() => handleCategoryChange(category)}
+            className={`imperial-menu-item ${activeCategory === category ? 'active' : ''}`}
             style={{
-              padding: '8px 16px',
-              borderRadius: '8px',
-              border: 'none',
-              background: activeCategory === category ? '#FFD166' : 'rgba(255, 255, 255, 0.2)',
-              color: activeCategory === category ? '#333' : 'white',
-              fontWeight: 'bold',
-              cursor: 'pointer',
-              textTransform: 'capitalize',
-              transition: 'all 0.3s ease'
+              padding: '10px 20px',
+              letterSpacing: '1px'
             }}
           >
             {category}
