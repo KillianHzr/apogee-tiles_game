@@ -6,40 +6,40 @@ import { hexToWorldPosition } from '../utils/hexUtils';
 import { TILE_COLORS, TILE_TYPES } from '../utils/gameConstants';
 
 // Preload all models at startup for better performance
-useGLTF.preload('/src/assets/models/tiles/base/hex_grass.gltf');
-useGLTF.preload('/src/assets/models/buildings/red/building_barracks_red.gltf');
-useGLTF.preload('/src/assets/models/buildings/red/building_home_A_red.gltf');
-useGLTF.preload('/src/assets/models/buildings/red/building_church_red.gltf');
-useGLTF.preload('/src/assets/models/buildings/red/building_market_red.gltf');
-useGLTF.preload('/src/assets/models/buildings/red/building_castle_red.gltf');
-useGLTF.preload('/src/assets/models/decoration/nature/trees_A_large.gltf');
-useGLTF.preload('/src/assets/models/decoration/nature/trees_A_medium.gltf');
-useGLTF.preload('/src/assets/models/decoration/nature/trees_A_small.gltf');
-useGLTF.preload('/src/assets/models/buildings/red/building_mine_red.gltf');
-useGLTF.preload('/src/assets/models/buildings/blue/building_mine_blue.gltf');
-useGLTF.preload('/src/assets/models/buildings/yellow/building_mine_yellow.gltf');
-useGLTF.preload('/src/assets/models/buildings/red/building_lumbermill_red.gltf');
-useGLTF.preload('/src/assets/models/buildings/neutral/building_scaffolding.gltf');
-useGLTF.preload('/src/assets/models/buildings/red/building_blacksmith_red.gltf');
+useGLTF.preload('/assets/models/tiles/base/hex_grass.gltf');
+useGLTF.preload('/assets/models/buildings/red/building_barracks_red.gltf');
+useGLTF.preload('/assets/models/buildings/red/building_home_A_red.gltf');
+useGLTF.preload('/assets/models/buildings/red/building_church_red.gltf');
+useGLTF.preload('/assets/models/buildings/red/building_market_red.gltf');
+useGLTF.preload('/assets/models/buildings/red/building_castle_red.gltf');
+useGLTF.preload('/assets/models/decoration/nature/trees_A_large.gltf');
+useGLTF.preload('/assets/models/decoration/nature/trees_A_medium.gltf');
+useGLTF.preload('/assets/models/decoration/nature/trees_A_small.gltf');
+useGLTF.preload('/assets/models/buildings/red/building_mine_red.gltf');
+useGLTF.preload('/assets/models/buildings/blue/building_mine_blue.gltf');
+useGLTF.preload('/assets/models/buildings/yellow/building_mine_yellow.gltf');
+useGLTF.preload('/assets/models/buildings/red/building_lumbermill_red.gltf');
+useGLTF.preload('/assets/models/buildings/neutral/building_scaffolding.gltf');
+useGLTF.preload('/assets/models/buildings/red/building_blacksmith_red.gltf');
 
 // Preload road models
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_A.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_B.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_C.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_D.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_E.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_F.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_G.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_H.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_I.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_J.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_K.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_L.gltf');
-useGLTF.preload('/src/assets/models/tiles/roads/hex_road_M.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_A.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_B.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_C.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_D.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_E.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_F.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_G.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_H.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_I.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_J.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_K.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_L.gltf');
+useGLTF.preload('/assets/models/tiles/roads/hex_road_M.gltf');
 
 // Component for the 3D grass model
 const HexGrassModel = ({ position, scale = 1, opacity = 1 }) => {
-  const { scene } = useGLTF('/src/assets/models/tiles/base/hex_grass.gltf');
+  const { scene } = useGLTF('/assets/models/tiles/base/hex_grass.gltf');
   const modelRef = useRef();
 
   // Clone only once and reuse the geometry/materials
@@ -79,7 +79,7 @@ const enableShadows = (scene) => {
 
 // Component for the 3D barracks model
 const BarracksModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/red/building_barracks_red.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/red/building_barracks_red.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
 
   return (
@@ -94,28 +94,28 @@ const BarracksModel = ({ position, scale = 1, rotation = 0 }) => {
 
 // Component for the 3D home model
 const HomeModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/red/building_home_A_red.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/red/building_home_A_red.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D church model
 const ChurchModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/red/building_church_red.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/red/building_church_red.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D market model
 const MarketModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/red/building_market_red.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/red/building_market_red.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D castle model (for EMPIRE)
 const CastleModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/red/building_castle_red.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/red/building_castle_red.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
@@ -123,10 +123,10 @@ const CastleModel = ({ position, scale = 1, rotation = 0 }) => {
 // Component for the 3D tree models (for WOOD_PRODUCER)
 const TreeModel = ({ position, scale = 1, rotation = 0, variant = 'large' }) => {
   const modelPath = variant === 'large'
-    ? '/src/assets/models/decoration/nature/trees_A_large.gltf'
+    ? '/assets/models/decoration/nature/trees_A_large.gltf'
     : variant === 'medium'
-    ? '/src/assets/models/decoration/nature/trees_A_medium.gltf'
-    : '/src/assets/models/decoration/nature/trees_A_small.gltf';
+    ? '/assets/models/decoration/nature/trees_A_medium.gltf'
+    : '/assets/models/decoration/nature/trees_A_small.gltf';
   const { scene } = useGLTF(modelPath);
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
@@ -134,49 +134,49 @@ const TreeModel = ({ position, scale = 1, rotation = 0, variant = 'large' }) => 
 
 // Component for the 3D mine model (for STONE_PRODUCER)
 const MineModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/red/building_mine_red.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/red/building_mine_red.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D blue mine model (for METAL_PRODUCER)
 const MineBlueModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/blue/building_mine_blue.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/blue/building_mine_blue.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D yellow mine model (for GOLD_PRODUCER)
 const MineYellowModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/yellow/building_mine_yellow.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/yellow/building_mine_yellow.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D lumbermill model (for PARK)
 const LumbermillModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/red/building_lumbermill_red.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/red/building_lumbermill_red.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D scaffolding model (for QUARRY)
 const ScaffoldingModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/neutral/building_scaffolding.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/neutral/building_scaffolding.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D blacksmith model (for FOUNDRY)
 const BlacksmithModel = ({ position, scale = 1, rotation = 0 }) => {
-  const { scene } = useGLTF('/src/assets/models/buildings/red/building_blacksmith_red.gltf');
+  const { scene } = useGLTF('/assets/models/buildings/red/building_blacksmith_red.gltf');
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;
 };
 
 // Component for the 3D road models
 const RoadModel = ({ position, scale = 1, rotation = 0, model = 'M' }) => {
-  const modelPath = `/src/assets/models/tiles/roads/hex_road_${model}.gltf`;
+  const modelPath = `/assets/models/tiles/roads/hex_road_${model}.gltf`;
   const { scene } = useGLTF(modelPath);
   const clonedScene = useMemo(() => enableShadows(scene), [scene]);
   return <primitive object={clonedScene} position={position} scale={[scale, scale, scale]} rotation={[0, rotation, 0]} />;

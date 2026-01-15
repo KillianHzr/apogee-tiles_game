@@ -3,12 +3,12 @@ import { Canvas } from '@react-three/fiber';
 import { useGLTF, useAnimations } from '@react-three/drei';
 
 // Preload character model
-useGLTF.preload('/src/assets/models/characters/bananacat.glb');
+useGLTF.preload('/assets/models/characters/bananacat.glb');
 
 // Character component
 const BananaCat = ({ playAnimation, mouseX, currentDialogIndex }) => {
   const group = useRef();
-  const { scene, animations } = useGLTF('/src/assets/models/characters/bananacat.glb');
+  const { scene, animations } = useGLTF('/assets/models/characters/bananacat.glb');
   const { actions } = useAnimations(animations, group);
   const [helloPlayCount, setHelloPlayCount] = useState(0);
 

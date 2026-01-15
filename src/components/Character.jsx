@@ -7,11 +7,11 @@ import { TILE_TYPES } from '../utils/gameConstants';
 
 // Character models for each structure type
 const CHARACTER_MODELS = {
-  [TILE_TYPES.HOUSE]: '/src/assets/models/characters/medieval/barbarian.glb',
-  [TILE_TYPES.VILLAGE]: '/src/assets/models/characters/medieval/rogue-houded.glb',
-  [TILE_TYPES.CITY]: '/src/assets/models/characters/medieval/mage.glb',
-  [TILE_TYPES.CASTLE]: '/src/assets/models/characters/medieval/knight.glb',
-  [TILE_TYPES.EMPIRE]: '/src/assets/models/characters/bananacat.glb'
+  [TILE_TYPES.HOUSE]: '/assets/models/characters/medieval/barbarian.glb',
+  [TILE_TYPES.VILLAGE]: '/assets/models/characters/medieval/rogue-houded.glb',
+  [TILE_TYPES.CITY]: '/assets/models/characters/medieval/mage.glb',
+  [TILE_TYPES.CASTLE]: '/assets/models/characters/medieval/knight.glb',
+  [TILE_TYPES.EMPIRE]: '/assets/models/characters/bananacat.glb'
 };
 
 // Preload all character models

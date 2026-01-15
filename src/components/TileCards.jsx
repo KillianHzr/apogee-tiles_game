@@ -11,19 +11,19 @@ import empireIcon from '../assets/icons/empire.svg';
 
 // Card image mapping
 const CARD_IMAGES = {
-  [TILE_TYPES.EMPTY]: '/src/assets/cards/LAND.png',
-  [TILE_TYPES.WOOD_PRODUCER]: '/src/assets/cards/FOREST_WOOD.png',
-  [TILE_TYPES.STONE_PRODUCER]: '/src/assets/cards/MINE_STONE.png',
-  [TILE_TYPES.METAL_PRODUCER]: '/src/assets/cards/MINE_METAL.png',
-  [TILE_TYPES.GOLD_PRODUCER]: '/src/assets/cards/MINE_GOLD.png',
-  [TILE_TYPES.PARK]: '/src/assets/cards/SAWMILL_WOOD.png',
-  [TILE_TYPES.QUARRY]: '/src/assets/cards/QUARRY_STONE.png',
-  [TILE_TYPES.FOUNDRY]: '/src/assets/cards/FORGE.png',
-  [TILE_TYPES.HOUSE]: '/src/assets/cards/HOUSE.png',
-  [TILE_TYPES.VILLAGE]: '/src/assets/cards/CHURCH.png',
-  [TILE_TYPES.CITY]: '/src/assets/cards/MARKET.png',
-  [TILE_TYPES.CASTLE]: '/src/assets/cards/CASTLE.png',
-  [TILE_TYPES.EMPIRE]: '/src/assets/cards/EMPIRE.png'
+  [TILE_TYPES.EMPTY]: '/assets/cards/LAND.png',
+  [TILE_TYPES.WOOD_PRODUCER]: '/assets/cards/FOREST_WOOD.png',
+  [TILE_TYPES.STONE_PRODUCER]: '/assets/cards/MINE_STONE.png',
+  [TILE_TYPES.METAL_PRODUCER]: '/assets/cards/MINE_METAL.png',
+  [TILE_TYPES.GOLD_PRODUCER]: '/assets/cards/MINE_GOLD.png',
+  [TILE_TYPES.PARK]: '/assets/cards/SAWMILL_WOOD.png',
+  [TILE_TYPES.QUARRY]: '/assets/cards/QUARRY_STONE.png',
+  [TILE_TYPES.FOUNDRY]: '/assets/cards/FORGE.png',
+  [TILE_TYPES.HOUSE]: '/assets/cards/HOUSE.png',
+  [TILE_TYPES.VILLAGE]: '/assets/cards/CHURCH.png',
+  [TILE_TYPES.CITY]: '/assets/cards/MARKET.png',
+  [TILE_TYPES.CASTLE]: '/assets/cards/CASTLE.png',
+  [TILE_TYPES.EMPIRE]: '/assets/cards/EMPIRE.png'
 };
 
 // Structure icon mapping
