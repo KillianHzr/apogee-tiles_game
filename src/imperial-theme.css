@@ -179,15 +179,17 @@
   transition: left 0.5s ease;
 }
 
-.imperial-button:hover {
-  background: linear-gradient(135deg, var(--imperial-purple-dark) 0%, var(--imperial-purple-medium) 100%);
-  border-color: var(--imperial-purple-light);
-  box-shadow: var(--imperial-shadow-medium), var(--imperial-glow-hover);
-  transform: translateY(-2px);
-}
+@media (hover: hover) {
+  .imperial-button:hover {
+    background: linear-gradient(135deg, var(--imperial-purple-dark) 0%, var(--imperial-purple-medium) 100%);
+    border-color: var(--imperial-purple-light);
+    box-shadow: var(--imperial-shadow-medium), var(--imperial-glow-hover);
+    transform: translateY(-2px);
+  }
 
-.imperial-button:hover::before {
-  left: 100%;
+  .imperial-button:hover::before {
+    left: 100%;
+  }
 }
 
 .imperial-button:active {
@@ -228,10 +230,12 @@
   pointer-events: none;
 }
 
-.imperial-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--imperial-shadow-large), var(--imperial-glow);
-  border-color: var(--imperial-white-light);
+@media (hover: hover) {
+  .imperial-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--imperial-shadow-large), var(--imperial-glow);
+    border-color: var(--imperial-white-light);
+  }
 }
 
 .imperial-card.selected {

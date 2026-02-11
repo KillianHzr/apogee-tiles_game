@@ -326,8 +326,18 @@ const Game = () => {
   const [showCredits, setShowCredits] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [fps, setFps] = useState(0);
   const [optimizeMode, setOptimizeMode] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  // Detect mobile screen
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   const [currentTheme, setCurrentTheme] = useState(() => {
     // Detect user's system theme preference
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -881,103 +891,10 @@ const Game = () => {
         position: 'absolute',
         top: '25px',
         right: '25px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '10px',
-        zIndex: 200
+        zIndex: 1000
       }}>
-        {/* Characters Toggle */}
         <button
-          onClick={() => setOptimizeMode(!optimizeMode)}
-          style={{
-            background: 'linear-gradient(135deg, var(--imperial-purple-medium) 0%, var(--imperial-purple-dark) 100%)',
-            color: 'white',
-            border: '2px solid var(--imperial-white)',
-            padding: '8px',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '40px',
-            height: '40px',
-            transition: 'all 0.3s ease',
-            boxShadow: 'var(--imperial-shadow-small)'
-          }}
-          title={optimizeMode ? 'Characters disabled - Click to enable' : 'Characters enabled - Click to disable for better performance'}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'linear-gradient(135deg, var(--imperial-purple-dark) 0%, var(--imperial-purple-medium) 100%)';
-            e.currentTarget.style.borderColor = 'var(--imperial-purple-light)';
-            e.currentTarget.style.boxShadow = 'var(--imperial-shadow-medium), var(--imperial-glow-hover)';
-            e.currentTarget.style.transform = 'translateY(-2px)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(42, 40, 50, 1)';
-            e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-            e.currentTarget.style.boxShadow = 'var(--imperial-shadow-small)';
-            e.currentTarget.style.transform = 'translateY(0)';
-          }}
-        >
-          {optimizeMode ? (
-            // Empty/disabled icon with diagonal line
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
-              <path fill="none" stroke="#ffffff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" d="M24 20a7 7 0 1 0 0-14a7 7 0 0 0 0 14M12 7.255A6.99 6.99 0 0 0 9 13a7 7 0 0 0 3.392 6M36 7.255A6.99 6.99 0 0 1 39 13a6.99 6.99 0 0 1-3 5.746M12 40v2h24v-2c0-3.727 0-5.591-.609-7.062a8 8 0 0 0-4.33-4.329C29.592 28 27.728 28 24 28s-5.591 0-7.061.609a8 8 0 0 0-4.33 4.33C12 34.409 12 36.273 12 40m32 2v-1.2c0-4.48 0-6.72-.872-8.432a8 8 0 0 0-3.496-3.496M4 42v-1.2c0-4.48 0-6.72.872-8.432a8 8 0 0 1 3.496-3.496"/>
-              <line x1="6" y1="6" x2="42" y2="42" stroke="#ffffff" strokeWidth="4" strokeLinecap="round"/>
-            </svg>
-          ) : (
-            // Filled/enabled icon
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 48 48">
-              <g fill="none" stroke="#ffffff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4">
-                <path fill="#ffffff" d="M24 20a7 7 0 1 0 0-14a7 7 0 0 0 0 14"/>
-                <path d="M12 7.255A6.99 6.99 0 0 0 9 13a7 7 0 0 0 3.392 6M36 7.255A6.99 6.99 0 0 1 39 13a6.99 6.99 0 0 1-3 5.746"/>
-                <path fill="#ffffff" d="M12 40v2h24v-2c0-3.727 0-5.591-.609-7.062a8 8 0 0 0-4.33-4.329C29.592 28 27.728 28 24 28s-5.591 0-7.061.609a8 8 0 0 0-4.33 4.33C12 34.409 12 36.273 12 40"/>
-                <path d="M44 42v-1.2c0-4.48 0-6.72-.872-8.432a8 8 0 0 0-3.496-3.496M4 42v-1.2c0-4.48 0-6.72.872-8.432a8 8 0 0 1 3.496-3.496"/>
-              </g>
-            </svg>
-          )}
-        </button>
-
-        {/* Reset Button */}
-        <button
-          onClick={tiles.size > 1 ? () => setShowResetConfirm(true) : undefined}
-          disabled={tiles.size <= 1}
-          style={{
-            background: 'rgba(42, 40, 50, 1)',
-            color: tiles.size > 1 ? 'white' : '#666666',
-            border: `1px solid ${tiles.size > 1 ? 'rgba(255, 255, 255, 0.3)' : '#444444'}`,
-            padding: '8px 12px',
-            borderRadius: '8px',
-            cursor: tiles.size > 1 ? 'pointer' : 'not-allowed',
-            fontWeight: 'bold',
-            fontSize: '14px',
-            transition: 'all 0.3s ease',
-            backdropFilter: 'blur(10px)',
-            width: 'fit-content',
-            height: '40px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            opacity: tiles.size > 1 ? 1 : 0.5
-          }}
-          onMouseEnter={(e) => {
-            if (tiles.size > 1) {
-              e.target.style.background = '#ff4444';
-              e.target.style.border = '1px solid #ff4444';
-            }
-          }}
-          onMouseLeave={(e) => {
-            if (tiles.size > 1) {
-              e.target.style.background = 'rgba(42, 40, 50, 1)';
-              e.target.style.border = '1px solid rgba(255, 255, 255, 0.3)';
-            }
-          }}
-        >
-          Reset
-        </button>
-
-        {/* Day/Night Theme Switch */}
-        <button
-          onClick={() => setCurrentTheme(currentTheme === 'jour' ? 'nuit' : 'jour')}
+          onClick={() => setShowSettings(!showSettings)}
           style={{
             background: 'rgba(42, 40, 50, 1)',
             color: 'white',
@@ -993,30 +910,111 @@ const Game = () => {
             transition: 'all 0.3s ease',
             boxShadow: 'var(--imperial-shadow-small)'
           }}
-          title={currentTheme === 'jour' ? 'Switch to night mode' : 'Switch to day mode'}
-          onMouseEnter={(e) => {
-            e.target.style.background = 'linear-gradient(135deg, var(--imperial-purple-dark) 0%, var(--imperial-purple-medium) 100%)';
-            e.target.style.borderColor = 'var(--imperial-purple-light)';
-            e.target.style.boxShadow = 'var(--imperial-shadow-medium), var(--imperial-glow-hover)';
-            e.target.style.transform = 'translateY(-2px)';
-          }}
-          onMouseLeave={(e) => {
-            e.target.style.background = 'rgba(40, 44, 52, 1)';
-            e.target.style.borderColor = 'rgba(255, 255, 255, 0.3)';
-            e.target.style.boxShadow = 'var(--imperial-shadow-small)';
-            e.target.style.transform = 'translateY(0)';
-          }}
+          title="Settings"
         >
-          <img
-            src={currentTheme === 'jour' ? dayIcon : nightIcon}
-            alt={currentTheme === 'jour' ? 'Day' : 'Night'}
-            style={{
-              width: '22px',
-              height: '22px',
-              filter: 'brightness(0) saturate(100%) invert(1) drop-shadow(0 0 4px rgba(255, 255, 255, 0.5))'
-            }}
-          />
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
         </button>
+
+        {showSettings && (
+          <div className="imperial-panel imperial-corners" style={{
+            position: 'absolute',
+            top: '55px',
+            right: '0',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '12px',
+            padding: '20px',
+            width: '220px',
+            boxShadow: 'var(--imperial-shadow-medium)',
+            zIndex: 1001,
+            border: '2px solid var(--imperial-purple-medium)'
+          }}>
+            <h3 className="imperial-title" style={{ margin: '0 0 5px 0', fontSize: '16px', textAlign: 'center' }}>Settings</h3>
+            
+            {/* Characters Toggle */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+              <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: '13px', fontWeight: 'bold', textTransform: 'uppercase' }}>Characters</span>
+              <button
+                onClick={() => setOptimizeMode(!optimizeMode)}
+                className="imperial-button"
+                style={{
+                  padding: '5px',
+                  borderRadius: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '36px',
+                  height: '36px',
+                  background: optimizeMode ? 'rgba(42, 40, 50, 1)' : 'linear-gradient(135deg, var(--imperial-purple-medium) 0%, var(--imperial-purple-dark) 100%)'
+                }}
+              >
+                {!optimizeMode ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48">
+                    <g fill="none" stroke="#ffffff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4">
+                      <path fill="#ffffff" d="M24 20a7 7 0 1 0 0-14a7 7 0 0 0 0 14"/>
+                      <path d="M12 7.255A6.99 6.99 0 0 0 9 13a7 7 0 0 0 3.392 6M36 7.255A6.99 6.99 0 0 1 39 13a6.99 6.99 0 0 1-3 5.746"/>
+                      <path fill="#ffffff" d="M12 40v2h24v-2c0-3.727 0-5.591-.609-7.062a8 8 0 0 0-4.33-4.329C29.592 28 27.728 28 24 28s-5.591 0-7.061.609a8 8 0 0 0-4.33 4.33C12 34.409 12 36.273 12 40"/>
+                    </g>
+                  </svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 48 48">
+                    <path fill="none" stroke="#ffffff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="4" d="M24 20a7 7 0 1 0 0-14a7 7 0 0 0 0 14M12 7.255A6.99 6.99 0 0 0 9 13a7 7 0 0 0 3.392 6M36 7.255A6.99 6.99 0 0 1 39 13a6.99 6.99 0 0 1-3 5.746M12 40v2h24v-2c0-3.727 0-5.591-.609-7.062a8 8 0 0 0-4.33-4.329C29.592 28 27.728 28 24 28s-5.591 0-7.061.609a8 8 0 0 0-4.33 4.33C12 34.409 12 36.273 12 40"/>
+                    <line x1="6" y1="6" x2="42" y2="42" stroke="#ffffff" strokeWidth="4" strokeLinecap="round"/>
+                  </svg>
+                )}
+              </button>
+            </div>
+
+            {/* Theme Switch */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+              <span style={{ color: 'rgba(255,255,255,0.8)', fontSize: '13px', fontWeight: 'bold', textTransform: 'uppercase' }}>Day / Night</span>
+              <button
+                onClick={() => setCurrentTheme(currentTheme === 'jour' ? 'nuit' : 'jour')}
+                className="imperial-button"
+                style={{
+                  padding: '5px',
+                  borderRadius: '6px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '36px',
+                  height: '36px'
+                }}
+              >
+                <img
+                  src={currentTheme === 'jour' ? dayIcon : nightIcon}
+                  alt={currentTheme === 'jour' ? 'Day' : 'Night'}
+                  style={{ width: '18px', height: '18px', filter: 'brightness(0) saturate(100%) invert(1)' }}
+                />
+              </button>
+            </div>
+
+            <div className="imperial-divider" style={{ margin: '5px 0' }} />
+
+            {/* Reset Button */}
+            <button
+              onClick={() => {
+                setShowSettings(false);
+                setShowResetConfirm(true);
+              }}
+              disabled={tiles.size <= 1}
+              className="imperial-button"
+              style={{
+                padding: '10px',
+                fontSize: '13px',
+                width: '100%',
+                background: tiles.size > 1 ? 'linear-gradient(135deg, #ff4444 0%, #cc0000 100%)' : 'rgba(42, 40, 50, 1)',
+                borderColor: tiles.size > 1 ? '#ff6666' : 'rgba(255,255,255,0.1)',
+                opacity: tiles.size > 1 ? 1 : 0.5
+              }}
+            >
+              Reset Kingdom
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Reset Confirmation Modal */}
@@ -1030,15 +1028,19 @@ const Game = () => {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          zIndex: 10000
+          zIndex: 10000,
+          padding: '16px',
+          boxSizing: 'border-box'
         }}>
           <div className="imperial-panel imperial-corners" style={{
-            padding: '35px 40px',
+            padding: 'clamp(25px, 5vw, 40px)',
             maxWidth: '450px',
-            textAlign: 'center'
+            width: 'calc(100% - 32px)',
+            textAlign: 'center',
+            boxSizing: 'border-box'
           }}>
             <div className="imperial-title" style={{
-              fontSize: '26px',
+              fontSize: 'clamp(20px, 5vw, 26px)',
               marginBottom: '20px',
               fontFamily: 'Alpino Black, Calder LC, sans-serif',
               textTransform: 'uppercase',
@@ -1047,7 +1049,7 @@ const Game = () => {
               Confirm Reset
             </div>
             <div className="imperial-subtitle" style={{
-              fontSize: '17px',
+              fontSize: 'clamp(14px, 3.5vw, 17px)',
               marginBottom: '30px',
               lineHeight: '1.5'
             }}>
@@ -1055,7 +1057,8 @@ const Game = () => {
             </div>
             <div style={{
               display: 'flex',
-              gap: '18px',
+              flexDirection: window.innerWidth <= 400 ? 'column' : 'row',
+              gap: '15px',
               justifyContent: 'center'
             }}>
               <button
@@ -1064,7 +1067,8 @@ const Game = () => {
                 style={{
                   padding: '12px 28px',
                   fontSize: '15px',
-                  letterSpacing: '1px'
+                  letterSpacing: '1px',
+                  width: window.innerWidth <= 400 ? '100%' : 'auto'
                 }}
               >
                 Cancel
@@ -1079,7 +1083,8 @@ const Game = () => {
                   background: 'linear-gradient(135deg, #ff4444 0%, #cc0000 100%)',
                   padding: '12px 28px',
                   fontSize: '15px',
-                  letterSpacing: '1px'
+                  letterSpacing: '1px',
+                  width: window.innerWidth <= 400 ? '100%' : 'auto'
                 }}
               >
                 Confirm Reset
@@ -1440,22 +1445,24 @@ const Game = () => {
       </div>
 
       {/* Shortcuts text */}
-      <div style={{
-        position: 'fixed',
-        bottom: '25px',
-        left: '25px',
-        color: 'rgba(255, 255, 255, 0.7)',
-        fontSize: '12px',
-        zIndex: 2000
-      }}>
-        <span
-          onClick={() => setShowShortcuts(true)}
-          style={{
-            textDecoration: 'underline',
-            cursor: 'pointer'
-          }}
-        >Shortcuts</span>
-      </div>
+      {!isMobile && (
+        <div style={{
+          position: 'fixed',
+          bottom: '25px',
+          left: '25px',
+          color: 'rgba(255, 255, 255, 0.7)',
+          fontSize: '12px',
+          zIndex: 2000
+        }}>
+          <span
+            onClick={() => setShowShortcuts(true)}
+            style={{
+              textDecoration: 'underline',
+              cursor: 'pointer'
+            }}
+          >Shortcuts</span>
+        </div>
+      )}
 
       {/* Credits text */}
       <div style={{
@@ -1486,15 +1493,19 @@ const Game = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          zIndex: 3000
+          zIndex: 3000,
+          padding: '16px',
+          boxSizing: 'border-box'
         }}
         onClick={() => setShowCredits(false)}
         >
-          <div className="imperial-panel" style={{
-            padding: '35px 40px',
+          <div className="imperial-panel imperial-corners" style={{
+            padding: 'clamp(25px, 5vw, 40px)',
             maxWidth: '550px',
+            width: 'calc(100% - 32px)',
             textAlign: 'center',
-            border: '2px solid var(--imperial-purple-medium)'
+            border: '2px solid var(--imperial-purple-medium)',
+            boxSizing: 'border-box'
           }}
           onClick={(e) => e.stopPropagation()}
           >
@@ -1552,20 +1563,26 @@ const Game = () => {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          zIndex: 3000
+          zIndex: 3000,
+          padding: '16px',
+          boxSizing: 'border-box'
         }}
         onClick={() => setShowShortcuts(false)}
         >
-          <div className="imperial-panel" style={{
-            padding: '35px 40px',
-            maxWidth: '550px',
+          <div className="imperial-panel imperial-corners" style={{
+            padding: 'clamp(25px, 5vw, 40px)',
+            maxWidth: '650px',
+            width: 'calc(100% - 32px)',
             textAlign: 'center',
-            border: '2px solid var(--imperial-purple-medium)'
+            border: '2px solid var(--imperial-purple-medium)',
+            boxSizing: 'border-box',
+            maxHeight: '90vh',
+            overflowY: 'auto'
           }}
           onClick={(e) => e.stopPropagation()}
           >
             <div className="imperial-title" style={{
-              fontSize: '26px',
+              fontSize: 'clamp(20px, 5vw, 26px)',
               marginBottom: '30px',
               fontFamily: 'Alpino Black, Calder LC, sans-serif',
               textTransform: 'uppercase',
@@ -1575,8 +1592,8 @@ const Game = () => {
             </div>
             <div style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '30px',
+              gridTemplateColumns: window.innerWidth <= 600 ? '1fr' : 'repeat(3, 1fr)',
+              gap: '20px',
               marginBottom: '25px'
             }}>
               {/* Camera Rotation */}
@@ -1584,23 +1601,31 @@ const Game = () => {
                 <p style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 'bold', color: '#ffffff', textTransform: 'uppercase', letterSpacing: '1px' }}>
                   Rotation
                 </p>
-                <div style={{ fontSize: '13px', color: '#cccccc', lineHeight: '2' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span><strong>S</strong></span>
-                    <span style={{ opacity: 0.8 }}>Left</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span><strong>D</strong></span>
-                    <span style={{ opacity: 0.8 }}>Right</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span><strong>W</strong></span>
-                    <span style={{ opacity: 0.8 }}>Up</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span><strong>X</strong></span>
-                    <span style={{ opacity: 0.8 }}>Down</span>
-                  </div>
+                <div style={{ fontSize: '13px', color: '#cccccc', lineHeight: '2.5' }}>
+                  {[
+                    { key: 'S', label: 'Left' },
+                    { key: 'D', label: 'Right' },
+                    { key: 'W', label: 'Up' },
+                    { key: 'X', label: 'Down' }
+                  ].map((item, idx) => (
+                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'center' }}>
+                      <span style={{
+                        background: '#333',
+                        border: '1px solid #555',
+                        borderBottomWidth: '3px',
+                        borderRadius: '4px',
+                        padding: '2px 8px',
+                        color: 'white',
+                        fontWeight: 'bold',
+                        fontSize: '12px',
+                        minWidth: '24px',
+                        display: 'inline-block',
+                        textAlign: 'center',
+                        boxShadow: '0 2px 0 rgba(0,0,0,0.5)'
+                      }}>{item.key}</span>
+                      <span style={{ opacity: 0.8 }}>{item.label}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -1609,23 +1634,31 @@ const Game = () => {
                 <p style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 'bold', color: '#ffffff', textTransform: 'uppercase', letterSpacing: '1px' }}>
                   Movement
                 </p>
-                <div style={{ fontSize: '13px', color: '#cccccc', lineHeight: '2' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span><strong>↑</strong></span>
-                    <span style={{ opacity: 0.8 }}>Forward</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span><strong>↓</strong></span>
-                    <span style={{ opacity: 0.8 }}>Backward</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span><strong>←</strong></span>
-                    <span style={{ opacity: 0.8 }}>Left</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span><strong>→</strong></span>
-                    <span style={{ opacity: 0.8 }}>Right</span>
-                  </div>
+                <div style={{ fontSize: '13px', color: '#cccccc', lineHeight: '2.5' }}>
+                  {[
+                    { key: '↑', label: 'Forward' },
+                    { key: '↓', label: 'Backward' },
+                    { key: '←', label: 'Left' },
+                    { key: '→', label: 'Right' }
+                  ].map((item, idx) => (
+                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'center' }}>
+                      <span style={{
+                        background: '#333',
+                        border: '1px solid #555',
+                        borderBottomWidth: '3px',
+                        borderRadius: '4px',
+                        padding: '2px 8px',
+                        color: 'white',
+                        fontWeight: 'bold',
+                        fontSize: '14px',
+                        minWidth: '24px',
+                        display: 'inline-block',
+                        textAlign: 'center',
+                        boxShadow: '0 2px 0 rgba(0,0,0,0.5)'
+                      }}>{item.key}</span>
+                      <span style={{ opacity: 0.8 }}>{item.label}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
 
@@ -1634,15 +1667,29 @@ const Game = () => {
                 <p style={{ marginBottom: '12px', fontSize: '14px', fontWeight: 'bold', color: '#ffffff', textTransform: 'uppercase', letterSpacing: '1px' }}>
                   Zoom
                 </p>
-                <div style={{ fontSize: '13px', color: '#cccccc', lineHeight: '2' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <span><strong>R</strong></span>
-                    <span style={{ opacity: 0.8 }}>In</span>
-                  </div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span><strong>F</strong></span>
-                    <span style={{ opacity: 0.8 }}>Out</span>
-                  </div>
+                <div style={{ fontSize: '13px', color: '#cccccc', lineHeight: '2.5' }}>
+                  {[
+                    { key: 'R', label: 'In' },
+                    { key: 'F', label: 'Out' }
+                  ].map((item, idx) => (
+                    <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px', alignItems: 'center' }}>
+                      <span style={{
+                        background: '#333',
+                        border: '1px solid #555',
+                        borderBottomWidth: '3px',
+                        borderRadius: '4px',
+                        padding: '2px 8px',
+                        color: 'white',
+                        fontWeight: 'bold',
+                        fontSize: '12px',
+                        minWidth: '24px',
+                        display: 'inline-block',
+                        textAlign: 'center',
+                        boxShadow: '0 2px 0 rgba(0,0,0,0.5)'
+                      }}>{item.key}</span>
+                      <span style={{ opacity: 0.8 }}>{item.label}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

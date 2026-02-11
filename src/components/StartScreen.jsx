@@ -30,14 +30,16 @@ const StartScreen = ({ onNewGame, onLoadGame, hasSavedGame }) => {
       <div className="imperial-panel imperial-corners" style={{
         position: 'relative',
         color: 'white',
-        padding: '50px 40px',
+        padding: 'clamp(30px, 8vw, 50px) clamp(20px, 6vw, 40px)',
         maxWidth: '500px',
-        width: '100%',
+        width: 'calc(100% - 32px)',
+        margin: '16px',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         gap: '40px',
-        overflow: 'hidden'
+        overflow: 'hidden',
+        boxSizing: 'border-box'
       }}>
         {/* Cheat Mode Banner */}
         {cheatMode && (

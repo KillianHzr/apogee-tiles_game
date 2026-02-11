@@ -35,7 +35,7 @@ const STRUCTURE_ICONS = {
   [TILE_TYPES.EMPIRE]: empireIcon
 };
 
-const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, allStructuresUnlocked }) => {
+const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, allStructuresUnlocked, isMobileView = false }) => {
   const [isHovered, setIsHovered] = useState(false);
 
   const currentCount = tileCounts[tileType] || 0;
@@ -79,7 +79,7 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, allStr
   const isStructure = [TILE_TYPES.HOUSE, TILE_TYPES.VILLAGE, TILE_TYPES.CITY, TILE_TYPES.CASTLE, TILE_TYPES.EMPIRE].includes(tileType);
   const isCompleted = isStructure && atMaxCapacity;
 
-  const cardWidth = 'clamp(120px, 12vw, 140px)';
+  const cardWidth = isMobileView ? '100%' : 'clamp(120px, 12vw, 140px)';
 
   return (
     <div
@@ -87,15 +87,13 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, allStr
         width: cardWidth,
         position: 'relative',
         cursor: canPlace ? 'pointer' : 'not-allowed',
-        transform: isHovered ? 'scale(1.2)' : 'scale(1)',
+        transform: isHovered && !isMobileView ? 'scale(1.2)' : 'scale(1)',
         transformOrigin: 'bottom center',
         transition: 'transform 0.2s ease-out',
         zIndex: isHovered ? 1000 : 1
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onTouchStart={() => setIsHovered(true)}
-      onTouchEnd={() => setTimeout(() => setIsHovered(false), 2000)}
+      onMouseEnter={() => !isMobileView && setIsHovered(true)}
+      onMouseLeave={() => !isMobileView && setIsHovered(false)}
       onClick={() => {
         if (canPlace) {
           // If already selected, deselect it
@@ -222,6 +220,15 @@ const TileCard = ({ tileType, isSelected, onClick, tileCounts, resources, allStr
 const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resources, allStructuresUnlocked }) => {
   const [activeCategory, setActiveCategory] = useState('productions');
   const [isTransitioning, setIsTransitioning] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+
+  // Detect mobile screen
+  React.useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth <= 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const tileCategories = {
     productions: [
@@ -267,59 +274,216 @@ const TileCards = ({ selectedTileType, setSelectedTileType, tileCounts, resource
 
   return (
     <>
-      {/* Category Menu */}
-      <div className="imperial-menu" style={{
-        position: 'absolute',
-        bottom: '250px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        display: 'flex',
-        gap: '10px',
-        zIndex: 101,
-        padding: '10px'
-      }}>
-        {Object.keys(tileCategories).map(category => (
+      {/* Mobile Build Button */}
+      {isMobile && !isMobileMenuOpen && (
+        <div style={{
+          position: 'absolute',
+          bottom: '70px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 1000,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '8px'
+        }}>
+          {selectedTileType && (
+            <div style={{
+              background: 'rgba(255, 209, 102, 0.95)',
+              color: '#4A0C6A',
+              padding: '4px 12px',
+              borderRadius: '12px',
+              fontSize: '13px',
+              fontWeight: 'bold',
+              textTransform: 'uppercase',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
+              whiteSpace: 'nowrap',
+              border: '1px solid white',
+              animation: 'fadeIn 0.3s ease-out'
+            }}>
+              {TILE_NAMES[selectedTileType]}
+            </div>
+          )}
           <button
-            key={category}
-            onClick={() => handleCategoryChange(category)}
-            className={`imperial-menu-item ${activeCategory === category ? 'active' : ''}`}
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="imperial-button"
             style={{
-              padding: '10px 20px',
-              letterSpacing: '1px'
+              padding: '12px 40px',
+              fontSize: '20px',
+              borderRadius: '30px',
+              background: selectedTileType ? 'var(--imperial-purple-medium)' : 'rgba(42, 40, 50, 1)',
+              borderColor: selectedTileType ? 'var(--imperial-white)' : 'rgba(255, 255, 255, 0.3)',
+              boxShadow: 'var(--imperial-shadow-large), var(--imperial-glow)',
+              letterSpacing: '2px'
             }}
           >
-            {category}
+            BUILD
           </button>
-        ))}
-      </div>
+        </div>
+      )}
 
-      {/* Cards Container */}
-      <div style={{
-        position: 'absolute',
-        bottom: '0px',
-        left: '50%',
-        transform: `translateX(-50%) translateY(${isTransitioning ? '200px' : '0px'})`,
-        display: 'flex',
-        gap: 'clamp(9px, 1vw, 15px)',
-        zIndex: 1000,
-        padding: 'clamp(5px, 2vw, 20px)',
-        maxWidth: '100vw',
-        overflow: 'visible',
-        flexWrap: 'nowrap',
-        transition: 'transform 0.3s ease-in-out'
-      }}>
-        {currentTileTypes.map(tileType => (
-          <TileCard
-            key={tileType}
-            tileType={tileType}
-            isSelected={selectedTileType === tileType}
-            onClick={setSelectedTileType}
-            tileCounts={tileCounts}
-            resources={resources}
-            allStructuresUnlocked={allStructuresUnlocked}
-          />
-        ))}
-      </div>
+      {/* Mobile Selection Menu */}
+      {isMobile && isMobileMenuOpen && (
+        <div className="imperial-backdrop" style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          width: '100vw',
+          height: '100vh',
+          zIndex: 5000,
+          display: 'flex',
+          flexDirection: 'column',
+          padding: '16px',
+          boxSizing: 'border-box'
+        }}>
+          <div className="imperial-panel" style={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '16px',
+            padding: '16px',
+            overflow: 'hidden'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <h2 className="imperial-title" style={{ margin: 0, fontSize: '22px' }}>Buildings</h2>
+              <button
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="imperial-button"
+                style={{ padding: '8px 16px', fontSize: '14px' }}
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="imperial-menu" style={{
+              display: 'flex',
+              gap: '8px',
+              padding: '8px',
+              justifyContent: 'center',
+              flexWrap: 'wrap'
+            }}>
+              {Object.keys(tileCategories).map(category => (
+                <button
+                  key={category}
+                  onClick={() => setActiveCategory(category)}
+                  className={`imperial-menu-item ${activeCategory === category ? 'active' : ''}`}
+                  style={{ 
+                    padding: '10px 16px', 
+                    fontSize: '15px',
+                    textTransform: 'uppercase',
+                    letterSpacing: '1px'
+                  }}
+                >
+                  {category}
+                </button>
+              ))}
+            </div>
+
+            <div style={{
+              flex: 1,
+              overflowY: 'auto',
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
+              gap: '20px',
+              padding: '10px'
+            }}>
+              {currentTileTypes.map(tileType => (
+                <div key={tileType} onClick={() => {
+                  setSelectedTileType(tileType);
+                  setIsMobileMenuOpen(false);
+                }} style={{ 
+                  cursor: 'pointer',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px'
+                }}>
+                  <div style={{ position: 'relative' }}>
+                    <TileCard
+                      tileType={tileType}
+                      isSelected={selectedTileType === tileType}
+                      onClick={() => {}} // Handle click in parent div
+                      tileCounts={tileCounts}
+                      resources={resources}
+                      allStructuresUnlocked={allStructuresUnlocked}
+                      isMobileView={true}
+                    />
+                  </div>
+                  <div style={{
+                    color: 'white',
+                    fontSize: '13px',
+                    textAlign: 'center',
+                    fontWeight: 'bold',
+                    textTransform: 'uppercase',
+                    letterSpacing: '1px',
+                    textShadow: '0 2px 4px rgba(0,0,0,0.5)'
+                  }}>
+                    {TILE_NAMES[tileType]}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Desktop UI */}
+      {!isMobile && (
+        <>
+          {/* Category Menu */}
+          <div className="imperial-menu" style={{
+            position: 'absolute',
+            bottom: '250px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            display: 'flex',
+            gap: '10px',
+            zIndex: 101,
+            padding: '10px'
+          }}>
+            {Object.keys(tileCategories).map(category => (
+              <button
+                key={category}
+                onClick={() => handleCategoryChange(category)}
+                className={`imperial-menu-item ${activeCategory === category ? 'active' : ''}`}
+                style={{
+                  padding: '10px 20px',
+                  letterSpacing: '1px'
+                }}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+
+          {/* Cards Container */}
+          <div style={{
+            position: 'absolute',
+            bottom: '0px',
+            left: '50%',
+            transform: `translateX(-50%) translateY(${isTransitioning ? '200px' : '0px'})`,
+            display: 'flex',
+            gap: 'clamp(9px, 1vw, 15px)',
+            zIndex: 1000,
+            padding: 'clamp(5px, 2vw, 20px)',
+            maxWidth: '100vw',
+            overflow: 'visible',
+            flexWrap: 'nowrap',
+            transition: 'transform 0.3s ease-in-out'
+          }}>
+            {currentTileTypes.map(tileType => (
+              <TileCard
+                key={tileType}
+                tileType={tileType}
+                isSelected={selectedTileType === tileType}
+                onClick={setSelectedTileType}
+                tileCounts={tileCounts}
+                resources={resources}
+                allStructuresUnlocked={allStructuresUnlocked}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </>
   );
 };

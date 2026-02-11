@@ -2,14 +2,6 @@
 
 /* Mobile specific styles */
 @media (max-width: 768px) {
-  .resource-name-desktop {
-    display: none !important;
-  }
-
-  .resource-name-mobile {
-    display: inline !important;
-  }
-
   /* Canvas touch optimizations */
   canvas {
     touch-action: manipulation;
@@ -29,24 +21,10 @@
 
 /* Tablet styles */
 @media (min-width: 769px) and (max-width: 1024px) {
-  .resource-name-desktop {
-    display: inline !important;
-  }
-
-  .resource-name-mobile {
-    display: none !important;
-  }
 }
 
 /* Desktop styles */
 @media (min-width: 1025px) {
-  .resource-name-desktop {
-    display: inline !important;
-  }
-
-  .resource-name-mobile {
-    display: none !important;
-  }
 }
 
 /* Touch device optimizations */

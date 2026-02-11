@@ -223,26 +223,27 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
       onClick={handleClick}
       style={{
         position: 'fixed',
-        bottom: '40px',
+        bottom: '10px',
         left: '50%',
         transform: 'translateX(-50%)',
-        width: 'calc(100% - 40px)',
+        width: 'calc(100% - 20px)',
         maxWidth: '700px',
-        zIndex: 1000,
+        zIndex: 9999999,
         cursor: canAdvance ? 'pointer' : 'default'
       }}
     >
       <div className="imperial-dialog" style={{
         position: 'relative',
-        padding: '25px 30px'
+        padding: window.innerWidth <= 600 ? '60px 20px 20px 20px' : '25px 30px'
       }}>
         {/* Character 3D Model - Container with circle background */}
         <div style={{
           position: 'absolute',
-          top: '-80px',
-          left: '20px',
-          width: '120px',
-          height: '120px',
+          top: window.innerWidth <= 600 ? '-60px' : '-80px',
+          left: window.innerWidth <= 600 ? '50%' : '20px',
+          transform: window.innerWidth <= 600 ? 'translateX(-50%)' : 'none',
+          width: window.innerWidth <= 600 ? '100px' : '120px',
+          height: window.innerWidth <= 600 ? '100px' : '120px',
           pointerEvents: 'none',
           overflow: 'visible'
         }}>
@@ -251,8 +252,8 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
             position: 'absolute',
             top: 0,
             left: 0,
-            width: '120px',
-            height: '120px',
+            width: '100%',
+            height: '100%',
             background: 'rgba(42, 40, 50, 1)',
             border: '3px solid var(--imperial-purple-medium)',
             borderRadius: '50%',
@@ -267,8 +268,8 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
               position: 'absolute',
               top: 0,
               left: 0,
-              width: '120px',
-              height: '120px',
+              width: '100%',
+              height: '100%',
               zIndex: 1
             }}
           >
@@ -280,11 +281,11 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
           {/* Name label */}
           <div className="imperial-text-white" style={{
             position: 'absolute',
-            bottom: '-35px',
+            bottom: window.innerWidth <= 600 ? '-25px' : '-35px',
             left: '0',
-            width: '120px',
+            width: '100%',
             textAlign: 'center',
-            fontSize: '14px',
+            fontSize: window.innerWidth <= 600 ? '12px' : '14px',
             fontWeight: 'bold',
             textShadow: '0 0 10px rgba(255, 255, 255, 0.5), 0 2px 4px rgba(0, 0, 0, 0.8)',
             letterSpacing: '1px'
@@ -296,12 +297,14 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
         {/* Dialog Text */}
         <div style={{
           color: 'var(--imperial-text-light)',
-          fontSize: 'clamp(0.95rem, 2.5vw, 1.1rem)',
-          lineHeight: '1.6',
-          minHeight: '80px',
-          paddingLeft: '140px',
+          fontSize: 'clamp(0.9rem, 3.5vw, 1.1rem)',
+          lineHeight: '1.4',
+          minHeight: window.innerWidth <= 600 ? 'auto' : '80px',
+          paddingLeft: window.innerWidth <= 600 ? '0' : '140px',
+          marginTop: window.innerWidth <= 600 ? '10px' : '0',
           position: 'relative',
-          textShadow: '0 2px 4px rgba(0, 0, 0, 0.6)'
+          textShadow: '0 2px 4px rgba(0, 0, 0, 0.6)',
+          textAlign: window.innerWidth <= 600 ? 'center' : 'left'
         }}>
           <span>{displayedText}</span>
           {isTyping && (
@@ -320,7 +323,7 @@ const TutorialDialog = ({ onComplete, isWelcomeBack = false }) => {
           justifyContent: 'center',
           gap: '6px',
           marginTop: '15px',
-          paddingLeft: '140px'
+          paddingLeft: window.innerWidth <= 600 ? '0' : '140px'
         }}>
           {dialogs.map((_, index) => (
             <div
